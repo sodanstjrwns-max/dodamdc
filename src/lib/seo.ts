@@ -58,8 +58,9 @@ export function resolveSiteUrl(configured?: string) {
   return DEFAULT_SITE_URL
 }
 export const truncate = (s: string, n = 155) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s)
+// 페이지 제목 끝의 병원 이름은 공식 이름(서울도담치과의원 — 원장 요청 2026-12-02). 제목에 이미 병원 이름이 있으면 붙이지 않는다.
 export function fullTitle(title: string, clinic: Clinic) {
-  return title.includes(clinic.shortName) ? title : `${title} | ${clinic.shortName}`
+  return title.includes(clinic.name) || title.includes(clinic.shortName) ? title : `${title} | ${clinic.name}`
 }
 export function absUrl(siteUrl: string, path: string) {
   return new URL(path, siteUrl + '/').href
@@ -124,6 +125,24 @@ export function newsArticleLd(p: PressItem) {
 export function pressListLd(items: PressItem[], siteUrl: string) {
   return { '@context': 'https://schema.org', '@type': 'ItemList', '@id': absUrl(siteUrl, '/press#list'), name: '서울도담치과 언론보도', itemListOrder: 'https://schema.org/ItemListOrderDescending', numberOfItems: items.length, itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, item: newsArticleLd(p) })) }
 }
+// 도로명 주소 한 줄('경기 수원시 팔달구 화양로 34 …')을 PostalAddress 칸으로 나눈다.
+// 시·도 / 시·군 (+구) / 나머지(도로명·건물번호·상세)로 읽히지 않으면 전체를 streetAddress 에 둔다.
+const REGION_FULL: Record<string, string> = { 서울: '서울특별시', 부산: '부산광역시', 대구: '대구광역시', 인천: '인천광역시', 광주: '광주광역시', 대전: '대전광역시', 울산: '울산광역시', 세종: '세종특별자치시', 경기: '경기도', 강원: '강원특별자치도', 충북: '충청북도', 충남: '충청남도', 전북: '전북특별자치도', 전남: '전라남도', 경북: '경상북도', 경남: '경상남도', 제주: '제주특별자치도' }
+export function postalAddressLd(clinic: Pick<Clinic, 'address' | 'postalCode' | 'city' | 'district'>) {
+  const m = String(clinic.address || '').trim().match(/^(\S+?)\s+(\S+[시군])(?:\s+(\S+구))?\s+(.+)$/)
+  const region = m ? REGION_FULL[m[1]] || m[1] : '경기도'
+  return {
+    '@type': 'PostalAddress',
+    streetAddress: m ? m[4] : clinic.address,
+    addressLocality: m ? [m[2], m[3]].filter(Boolean).join(' ') : `${clinic.city}시 ${clinic.district}`,
+    addressRegion: region,
+    ...(clinic.postalCode ? { postalCode: clinic.postalCode } : {}),
+    addressCountry: 'KR',
+  }
+}
+/** http(s) 주소만, 중복 없이 — 스키마 sameAs 용 */
+const urlList = (list: unknown): string[] => [...new Set((Array.isArray(list) ? list : []).map(String).filter(u => { try { return ['https:', 'http:'].includes(new URL(u).protocol) } catch { return false } }))]
+const encodedUrl = (u: string) => { try { return new URL(u).href } catch { return undefined } }
 export function dentistLd(clinic: Clinic, siteUrl: string) {
   return {
     '@context': 'https://schema.org', '@type': 'Dentist', '@id': absUrl(siteUrl, '/#clinic'),
@@ -131,10 +150,11 @@ export function dentistLd(clinic: Clinic, siteUrl: string) {
     logo: absUrl(siteUrl, '/static/img/logo-mark.png'),
     image: absUrl(siteUrl, '/static/img/dodam-space-information-desk-v2.webp'),
     telephone: clinic.phoneTel, email: clinic.email,
-    address: { '@type': 'PostalAddress', streetAddress: clinic.address, addressLocality: `수원시 ${clinic.district}`, addressRegion: '경기도', postalCode: clinic.postalCode, addressCountry: 'KR' },
+    address: postalAddressLd(clinic),
     geo: { '@type': 'GeoCoordinates', latitude: clinic.geo.lat, longitude: clinic.geo.lng },
-    hasMap: clinic.channels.naverPlace, openingHoursSpecification: openingHours(clinic), specialOpeningHoursSpecification: specialOpeningHours(clinic),
-    sameAs: Object.values(clinic.channels).filter(url => /^https?:\/\//.test(url)),
+    hasMap: encodedUrl(clinic.channels.naverPlace), openingHoursSpecification: openingHours(clinic), specialOpeningHoursSpecification: specialOpeningHours(clinic),
+    // 원장 지정 공식 채널 목록(관리자 기본정보 sameAs). 화면 버튼용 channels 와 따로 관리한다.
+    sameAs: urlList(clinic.sameAs),
     areaServed: [{ '@type': 'City', name: `${clinic.city}시` }, { '@type': 'AdministrativeArea', name: `${clinic.city}시 ${clinic.district} ${clinic.dong}` }],
     medicalSpecialty: 'https://schema.org/Dentistry', slogan: clinic.slogan,
     // No invented ratings, price range, acceptance status or founding date.
@@ -150,11 +170,17 @@ export function physicianLd(d: Doctor, clinic: Clinic, siteUrl: string, press: P
     alumniOf: d.education.map(name => ({ '@type': 'EducationalOrganization', name })),
     memberOf: d.societies.map(name => ({ '@type': 'Organization', name })),
     description: d.quote,
+    hasOccupation: {
+      '@type': 'Occupation', name: '치과의사', alternateName: 'Dentist',
+      occupationalCategory: { '@type': 'CategoryCode', codeValue: '2261', name: 'Dentists', inCodeSet: { '@type': 'CategoryCodeSet', name: 'ISCO-08' } },
+      occupationLocation: { '@type': 'City', name: `${clinic.city}시` },
+    },
+    ...(urlList(clinic.doctorSameAs?.[d.slug] ?? d.sameAs).length ? { sameAs: urlList(clinic.doctorSameAs?.[d.slug] ?? d.sameAs) } : {}),
     ...(press.length ? { subjectOf: press.map(newsArticleLd) } : {}),
   }
 }
 export function websiteLd(clinic: Clinic, siteUrl: string) {
-  return { '@context': 'https://schema.org', '@type': 'WebSite', '@id': siteUrl + '/#website', url: siteUrl + '/', name: clinic.name, alternateName: clinic.shortName, inLanguage: 'ko-KR', publisher: { '@id': siteUrl + '/#clinic' } }
+  return { '@context': 'https://schema.org', '@type': 'WebSite', '@id': siteUrl + '/#website', url: siteUrl + '/', name: clinic.name, alternateName: clinic.nameEn, inLanguage: 'ko-KR', publisher: { '@id': siteUrl + '/#clinic' } }
 }
 export function webpageLd(meta: PageMeta, siteUrl: string, path: string, imageSize?: { width: number; height: number }) {
   const medical = /^\/(treatments|encyclopedia|column|cases\/gallery)\/.+/.test(meta.path)

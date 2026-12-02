@@ -575,3 +575,6 @@ body.menu-open{overflow:hidden}
 
 /* 칼럼·사례 핵심 요약·작성자 박스 (2026-10-03) */
 .answer-summary{margin:8px 0 36px;padding:24px 28px}.answer-summary p{margin:0;font-weight:600;line-height:1.75;color:var(--ink)}.article-foot .author-box{margin:28px 0 8px;padding:18px 0;border-block:1px solid var(--line)}
+
+/* 오시는 길 주소 — 도로명·지번·우편번호 (2026-12-02) */
+.address-lines{margin:0;display:grid;gap:8px}.address-lines>div{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px;align-items:baseline}.address-lines dt{font-size:12px;font-weight:700;color:var(--brand);margin:0}.address-lines dd{margin:0;font-size:.97rem;line-height:1.65;color:var(--ink-2);word-break:keep-all;overflow-wrap:anywhere}

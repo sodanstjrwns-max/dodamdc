@@ -72,7 +72,7 @@ function clinicSection(clinic: Clinic) {
     `- 병원명: ${clinic.name} (${clinic.shortName}, ${clinic.nameEn})`,
     doc ? `- 원장: ${doc.name} ${doc.title || '원장'}${doc.specialty ? ` · ${doc.specialty}` : ''}` : '',
     `- 슬로건: ${clinic.slogan}`,
-    `- 주소: ${clinic.address} · 건물 안내: ${clinic.directions.landmark}`,
+    `- 주소: ${clinic.address} (지번 ${clinic.addressJibun}, 우편번호 ${clinic.postalCode}) · 건물 안내: ${clinic.directions.landmark}`,
     `- 오시는 길: 지하철 ${clinic.directions.subway} / 버스 ${clinic.directions.bus}`,
     `- 주차: ${clinic.directions.parking}`,
     `- 전화: ${clinic.phone}`,

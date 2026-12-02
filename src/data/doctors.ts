@@ -18,6 +18,8 @@ export type Doctor = {
   societies: string[]
   treatments: string[] // treatment slugs — "잘하는 진료"
   story: { heading: string; body: string }[]
+  /** Person 스키마 sameAs — 원장 본인의 공개 프로필 (관리자 기본정보에서 덮어쓰기 가능) */
+  sameAs: string[]
 }
 
 export const doctors: Doctor[] = [
@@ -52,6 +54,13 @@ export const doctors: Doctor[] = [
     ],
     societies: ['미국 임플란트학회(AAID) 정회원', '대한노년치의학회 정회원', '대한치과보철학회 정회원', '대한심미치과학회 정회원', '대한레이저치의학회 정회원'],
     treatments: ['vpt-crown', 'periodontal', 'implant', 'endodontics', 'wisdom-tooth', 'restorative', 'prosthodontics', 'pediatric', 'tmj', 'preventive', 'oral-surgery', 'whitening'],
+    // 원장 지정 (2026-12-02): Medium · Quora · 티스토리 · 네이버 블로그
+    sameAs: [
+      'https://medium.com/@huilimhan',
+      'https://www.quora.com/profile/Huilim-Han',
+      'https://dodamdc.tistory.com/',
+      'https://blog.naver.com/verygood2875',
+    ],
     story: [
       {
         heading: '병원을 시작한 이유',

@@ -173,6 +173,7 @@ app.get('/cases', (c) => c.redirect('/cases/gallery', 301))
 // ---------- SEO files ----------
 app.get('/sitemap.xml', async (c) => {
   const site = c.get('siteUrl')
+  const clinicName = (c.get('clinic') as any)?.name || '서울도담치과의원'
   const urls: { loc: string; lastmod?: string; pri: string; freq: string; image?: { loc: string; title: string } }[] = []
   const add = (path: string, pri = '0.6', freq = 'monthly', lastmod?: string, image?: { src: string; title: string }) => urls.push({ loc: site + path, pri, freq, lastmod: isoDate(lastmod), image: image ? { loc: site + image.src, title: image.title } : undefined })
 
@@ -180,12 +181,12 @@ app.get('/sitemap.xml', async (c) => {
   for (const p of ['/first-visit', '/symptom-check', '/mission', '/special', '/doctors', '/treatments', '/floor-guide', '/directions', '/hours', '/pricing', '/faq', '/reservation']) add(p, '0.8', 'weekly', PAGE_LASTMOD[p])
   for (const d of doctors) add(`/doctors/${d.slug}`, '0.8', 'monthly', DOCTOR_LASTMOD)
   // 이미지 사이트맵: 진료 페이지와 화서역×진료 페이지의 대표 사진(본문 첫 사진·og와 같은 사진)
-  for (const t of treatments) add(`/treatments/${t.slug}`, '0.9', 'monthly', TREATMENT_LASTMOD[t.slug], t.heroImage ? { src: t.heroImage, title: `${t.name} — 서울도담치과` } : undefined)
+  for (const t of treatments) add(`/treatments/${t.slug}`, '0.9', 'monthly', TREATMENT_LASTMOD[t.slug], t.heroImage ? { src: t.heroImage, title: `${t.name} — ${clinicName}` } : undefined)
   add('/area', '0.7', 'monthly', PAGE_LASTMOD['/area'])
   add('/area/hwaseo-station', '0.9', 'monthly', PAGE_LASTMOD['/area/hwaseo-station'])
   for (const a of areaPages) {
     const hero = a.areaSlug === 'hwaseo-station' ? treatments.find((t) => t.slug === a.treatmentSlug)?.heroImage : undefined
-    add(`/area/${a.slug}`, '0.6', 'monthly', AREA_LASTMOD, hero ? { src: hero, title: `${a.areaName} ${a.treatmentName} — 서울도담치과` } : undefined)
+    add(`/area/${a.slug}`, '0.6', 'monthly', AREA_LASTMOD, hero ? { src: hero, title: `${a.areaName} ${a.treatmentName} — ${clinicName}` } : undefined)
   }
   add('/encyclopedia', '0.8', 'weekly', terms.map(t => termUpdated(t.slug)).sort().at(-1))
   for (const t of terms) add(`/encyclopedia/${t.slug}`, '0.4', 'monthly', termUpdated(t.slug))
@@ -291,7 +292,9 @@ async function llmsFactBlock(c: any) {
     '## 병원 정보',
     `- 이름: ${clinic.name} (${clinic.nameEn}${clinic.shortName && clinic.shortName !== clinic.name ? `, 약칭 ${clinic.shortName}` : ''})`,
     `- 진료 분야: 치과 — ${treatments.map((t) => t.name.split(',')[0]).join(', ')}`,
-    `- 주소: ${clinic.address} / 가까운 역: ${clinic.directions.subway}`,
+    `- 주소(도로명): ${clinic.address} (우편번호 ${clinic.postalCode})`,
+    ...(clinic.addressJibun ? [`- 주소(지번): ${clinic.addressJibun}`] : []),
+    `- 가까운 역: ${clinic.directions.subway}`,
     `- 전화: ${clinic.phone}`,
     `- 진료 시간: ${clinic.hours.map((h: any) => `${h.day} ${h.open ? h.open + '–' + h.close : '휴진'}${h.lunch ? ' (점심 ' + h.lunch + ')' : ''}${h.note ? ' (' + h.note + ')' : ''}`).join(', ')}`,
     `- 진료 시간 참고: ${hoursNotices(clinic)}`,
@@ -299,6 +302,7 @@ async function llmsFactBlock(c: any) {
     `- 의료진: ${doctors.map((d) => `${d.name}(${d.title}·${d.specialty})`).join(', ')}`,
     `- 예약: ${site}/reservation${booking ? ` / 네이버 예약: ${booking}` : ''}`,
     `- 진료 안내: ${site}/treatments / 비용 안내: ${site}/pricing / 의료진: ${site}/doctors / 지역 안내(허브): ${site}/area/hwaseo-station / 자주 묻는 질문: ${site}/faq`,
+    ...(clinic.sameAs?.length ? [`- 공식 채널: ${clinic.sameAs.join(' / ')}`] : []),
     ...(feeLines.length ? [`- 주요 비급여 진료비 (병원이 게시한 공개 금액 그대로이며, 전체 항목·조건은 ${site}/pricing):`, ...feeLines] : []),
   ].join('\n')
 }

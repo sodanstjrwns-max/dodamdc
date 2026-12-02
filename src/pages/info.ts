@@ -25,7 +25,7 @@ export const generalFaqsFor = (clinic: Clinic) => [
   { q: '비급여 진료비는 어디서 확인하나요?', a: '홈페이지 비급여 진료비 페이지와 원내 게시물에 고지되어 있습니다. 치료 전 상담에서 예상 비용을 먼저 안내드리고, 고지된 금액대로 동일하게 적용합니다.' },
   { q: '교정이나 수면진료도 하나요?', a: '치아교정, 수면(진정) 진료, 보톡스는 시행하지 않습니다. 필요하신 경우 적절한 의료기관을 안내드립니다.' },
   { q: '어린이도 진료받을 수 있나요?', a: '가능합니다. 큐레이 형광 촬영으로 아이가 무서워하지 않게 충치를 확인하고, 실란트·불소도포·레진 등 예방과 치료를 합니다. 협조가 어려운 경우 무리하게 진행하지 않습니다.' },
-  { q: '치료 후 문제가 생기면 어떻게 하나요?', a: '전화(031-256-2872)로 먼저 연락 주세요. 치료한 원장이 직접 상태를 확인하고 필요한 처치를 안내드립니다.' },
+  { q: '치료 후 문제가 생기면 어떻게 하나요?', a: `전화(${clinic.phone})로 먼저 연락 주세요. 치료한 원장이 직접 상태를 확인하고 필요한 처치를 안내드립니다.` },
 ]
 
 export function faqPage(c: Context<Env>) {
@@ -66,7 +66,7 @@ ${pageHero({ eyebrow: '오시는 길', title: html`화서역에서 걸어서,<br
 <section class="section">
   <div class="container">
     <div class="map-wrap reveal in">
-      <iframe title="서울도담치과 위치 지도" src="https://www.google.com/maps?q=${clinic.geo.lat},${clinic.geo.lng}&z=17&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      <iframe title="${clinic.name} 위치 지도" src="https://www.google.com/maps?q=${clinic.geo.lat},${clinic.geo.lng}&z=17&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
     </div>
     <div class="hero-actions reveal in" style="margin-top:16px">
       <a href="${clinic.channels.naverPlace}" target="_blank" rel="noopener" class="btn btn-primary">네이버 지도로 열기</a>
@@ -75,7 +75,7 @@ ${pageHero({ eyebrow: '오시는 길', title: html`화서역에서 걸어서,<br
     </div>
     <h2 class="sr-only">오시는 길과 내원 정보</h2>
     <div class="info-grid stagger" style="margin-top:40px">
-      <div class="info-card"><h3>주소</h3><p>${clinic.address}</p><p class="hint">우편번호 ${clinic.postalCode} · ${clinic.directions.landmark}</p></div>
+      <div class="info-card info-card-address"><h3>주소</h3><dl class="address-lines"><div><dt>도로명</dt><dd>${clinic.address}</dd></div>${clinic.addressJibun ? html`<div><dt>지번</dt><dd>${clinic.addressJibun}</dd></div>` : ''}<div><dt>우편번호</dt><dd>${clinic.postalCode}</dd></div></dl><p class="hint">${clinic.directions.landmark}</p></div>
       <div class="info-card"><h3>지하철</h3><p>${clinic.directions.subway}</p><p class="hint">화서역 출구에서 화양로 방향으로 걸어오시면 신우상가가 보입니다.</p></div>
       <div class="info-card"><h3>버스</h3><p>${clinic.directions.bus}</p></div>
       <div class="info-card"><h3>주차</h3><p>${clinic.directions.parking}</p></div>
@@ -90,7 +90,7 @@ ${pageHero({ eyebrow: '오시는 길', title: html`화서역에서 걸어서,<br
     <ul class="area-list stagger">${nearbyAreas.map((a) => html`<li><a href="/area/${a.slug}-implant">${a.full}</a> ${a.note ? html`<small>${a.note}</small>` : ''}</li>`)}</ul>
   </div>
 </section>`
-  return c.html(Layout(c, { title: '오시는 길 — 수원 화서동 신우상가 2층', description: `서울도담치과 위치: ${clinic.address}. ${clinic.directions.subway}. ${clinic.directions.bus}. 주차 안내와 지도.`, path: '/directions', crumbs: [{ name: '홈', href: '/' }, { name: '오시는 길', href: '/directions' }] }, body))
+  return c.html(Layout(c, { title: '오시는 길 — 수원 화서동 신우상가 2층', description: `${clinic.name} 위치: ${clinic.address} (우편번호 ${clinic.postalCode}). ${clinic.directions.subway}. ${clinic.directions.bus}. 주차 안내와 지도.`, path: '/directions', crumbs: [{ name: '홈', href: '/' }, { name: '오시는 길', href: '/directions' }] }, body))
 }
 
 export function hoursPage(c: Context<Env>) {
@@ -154,7 +154,7 @@ export function areaPage(c: Context<Env>, p: AreaPage) {
   const others = areaPages.filter((x) => x.areaSlug === p.areaSlug && x.slug !== p.slug)
   const sameTx = areaPages.filter((x) => x.treatmentSlug === p.treatmentSlug && x.slug !== p.slug).slice(0, 8)
   const body = html`
-${pageHero({ eyebrow: `${p.areaFull} · ${t.category}`, title: html`${p.areaName}에서 ${t.name},<br>서울도담치과`, lead: `${p.areaFull}에서 ${t.name}을(를) 알아보고 계신다면, 수원 화서동 서울도담치과의 진료 원칙을 먼저 확인해 보세요. ${t.short}`, image: t.heroImage, imageAlt: `${p.areaName} ${t.name} 안내 사진`, crumbs: [{ name: '홈', href: '/' }, { name: '진료 안내', href: '/treatments' }, { name: t.name, href: `/treatments/${t.slug}` }, { name: p.areaName, href: `/area/${p.slug}` }], actions: html`<a href="/reservation?treatment=${t.slug}" class="btn btn-primary">진료 예약</a><a href="/treatments/${t.slug}" class="btn btn-outline">${t.name} 자세히</a>` })}
+${pageHero({ eyebrow: `${p.areaFull} · ${t.category}`, title: html`${p.areaName}에서 ${t.name},<br>${clinic.name}`, lead: `${p.areaFull}에서 ${t.name}을(를) 알아보고 계신다면, 수원 화서동 서울도담치과의 진료 원칙을 먼저 확인해 보세요. ${t.short}`, image: t.heroImage, imageAlt: `${p.areaName} ${t.name} 안내 사진`, crumbs: [{ name: '홈', href: '/' }, { name: '진료 안내', href: '/treatments' }, { name: t.name, href: `/treatments/${t.slug}` }, { name: p.areaName, href: `/area/${p.slug}` }], actions: html`<a href="/reservation?treatment=${t.slug}" class="btn btn-primary">진료 예약</a><a href="/treatments/${t.slug}" class="btn btn-outline">${t.name} 자세히</a>` })}
 <div class="container tx-layout">
   <article class="tx-body">
     <p class="hint hub-local-line">병원 위치·진료시간·의료진 종합 안내: ${hubA()}</p>
@@ -218,7 +218,7 @@ ${pageHero({ eyebrow: `${clinic.region} · 1호선 화서역 인근`, title: '�
     </section>
     <div class="prose">
       <section class="reveal in" id="way"><h2>화서역에서 서울도담치과까지 어떻게 가나요?</h2>
-        <p>화서역에서 내려 화양로 쪽으로 걸으면 신우상가가 보입니다. 상가 1층 입구에 걸린 파란색 ${clinic.shortName} 간판을 확인한 뒤 2층 206·207호로 올라오시면 접수대가 바로 보입니다. 버스로 오신다면 ${clinic.directions.bus}입니다.</p>
+        <p>화서역에서 내려 화양로 쪽으로 걸으면 신우상가가 보입니다. 상가 1층 입구에 걸린 파란색 ${clinic.shortName} 간판을 확인한 뒤 2층 206, 207호로 올라오시면 접수대가 바로 보입니다. 버스로 오신다면 ${clinic.directions.bus}입니다.</p>
         <p>건물 여건상 병원 전용 주차를 안내해 드리기 어려워 지하철이나 버스를 권해 드립니다. 처음 오시는 길이 헷갈리면 출발 전에 지도 앱으로 경로를 확인하시거나 <a href="tel:${clinic.phoneTel}">${clinic.phone}</a>로 전화 주세요.</p>
         <p class="hub-links"><a href="${clinic.channels.naverPlace}" target="_blank" rel="noopener" class="link-arrow">네이버 지도에서 위치 보기</a> <a href="/directions" class="link-arrow">오시는 길·지도 자세히</a></p>
       </section>
@@ -261,7 +261,7 @@ ${pageHero({ eyebrow: `${clinic.region} · 1호선 화서역 인근`, title: '�
 </div>
 ${ctaStrip(clinic, { title: '화서역에서 가까운 치과 상담', sub: '불편한 곳을 말씀해 주시면 검사 후 현재 상태와 선택지를 설명드립니다.' })}`
   return c.html(Layout(c, {
-    title: `화서역 치과 · 화서동 치과 | ${clinic.shortName}`,
+    title: `화서역 치과 · 화서동 치과 | ${clinic.name}`,
     description: truncate(`화서역 치과를 찾으신다면 ${clinic.shortName}. ${clinic.directions.subway}, ${clinic.addressShort}(화서동). ${dr.specialty} ${dr.name} 원장 진료, ${lateText}. 위치·진료시간·주차·진료 항목 안내. ${clinic.phone}`),
     path, crumbs, aboutId: '/#clinic', speakable: ['h1', '#quick-answer'],
     spatialCoverage: [

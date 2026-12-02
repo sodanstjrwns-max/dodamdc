@@ -40,7 +40,7 @@ export async function homePage(c: Context<Env>) {
   const body = html`
 <section class="kinetic-hero" id="hero-section" aria-labelledby="hero-title">
   <div class="hero-grid-lines" aria-hidden="true"></div>
-  <div class="kinetic-hero-top"><span><i class="live-dot"></i> 자연치아를 지키는 <a href="/area/hwaseo-station" class="hero-area-link">화서역 치과</a>, ${clinic.shortName}</span><span>SUWON, HWASEO <i>© DODAM</i></span></div>
+  <div class="kinetic-hero-top"><span><i class="live-dot"></i> 자연치아를 지키는 <a href="/area/hwaseo-station" class="hero-area-link">화서역 치과</a>, ${clinic.name}</span><span>SUWON, HWASEO <i>© DODAM</i></span></div>
   <div class="kinetic-hero-layout">
     <div class="kinetic-hero-copy">
       <p class="hero-direct-consult"><strong>원장이 직접 상담하고 설명합니다.</strong><span>내 치아의 상태부터 치료 계획까지, 이해할 수 있도록 설명합니다.</span></p>
@@ -139,7 +139,7 @@ ${patientSituations(true)}
   ${notice ? html`<a href="/notice/${notice.id}" class="editorial-notice"><span>NOTICE</span><strong>${notice.title}</strong><time>${fmtDate(notice.created_at)}</time>${arrow}</a>` : ''}
 </div></section>`
   return c.html(Layout(c, {
-    title: `화서역 치과 | ${clinic.shortName} — 수원 화서동 · 내 치아를 위한 조금 다른 생각, 도담`,
+    title: `화서역 치과 | ${clinic.name} — 수원 화서동 · 내 치아를 위한 조금 다른 생각, 도담`,
     description: `수원 화서동 서울도담치과. 통합치의학과 전문의 한휘림 대표원장이 충분히 설명하고 필요한 만큼 치료합니다. MTA 생활치수치료·잇몸치료·임플란트. 화요일 야간진료 20:30. ${clinic.phone}`,
     path: '/', bodyClass: 'home-page kinetic-home', image: OG_IMAGE, imageAlt: `${clinic.name} 로고와 ${dr.name} ${dr.title} 사진`,
     speakable: ['#hero-title', '.hero-slogan'],

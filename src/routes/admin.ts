@@ -11,7 +11,7 @@ import { sanitizeArticle, checkedImage } from '../lib/content-safety'
 import staffRoutes from './staff'
 import reservationDesk from './reservation-desk'
 import privacyOps from './privacy-ops'
-import { EDITABLE_KEYS, getPath, saveSettings, invalidateClinicCache, validSetting } from '../lib/settings'
+import { EDITABLE_KEYS, settingDisplayValue, saveSettings, invalidateClinicCache, validSetting } from '../lib/settings'
 import { clinicHoursFromForm, parseExtraOpenDays, parseExtraClosedDays, isYmd, MAX_EXTRA_DAYS } from '../lib/clinic-hours'
 import { kstNow, toYmd } from '../lib/clinic-status'
 import { hoursEditor, specialDaysEditor, todayQuickPanel, defaultExtraHours } from '../lib/hours-editor'
@@ -511,8 +511,8 @@ admin.get('/settings', async (c) => {
   const clinic = c.get('clinic') as any
   const saved = c.req.query('saved')
   const special = c.req.query('special')
-  return shell(c, '진료시간·기본정보', html`${saved ? alertBox('저장되었습니다. 전체 페이지에 반영됩니다. 이미 열린 페이지는 새로고침해 주세요.', 'ok') : ''}${special ? alertBox(specialMessage(special), 'ok') : ''}${specialDaysEditor(clinic)}${hoursEditor(clinic)}<h2 class="h3">병원 기본정보</h2><p class="hint">여기서 수정한 값은 헤더·푸터·오시는 길 등 사이트 전체에 반영됩니다. 비워두면 기본값을 사용합니다.</p>
-  <form method="post" class="admin-form" data-once>${EDITABLE_KEYS.filter(k => !['hoursNote', 'hoursException'].includes(k.key)).map((k) => { const v = getPath(clinic, k.key) ?? ''; return html`<div class="field"><label>${k.label} <small class="hint">${k.key}</small></label>${k.type === 'textarea' ? html`<textarea name="${k.key}" rows="3">${v}</textarea>` : html`<input name="${k.key}" value="${v}">`}</div>` })}
+  return shell(c, '진료시간·기본정보', html`${saved ? alertBox('저장되었습니다. 전체 페이지에 반영됩니다. 이미 열린 페이지는 새로고침해 주세요.', 'ok') : ''}${special ? alertBox(specialMessage(special), 'ok') : ''}${specialDaysEditor(clinic)}${hoursEditor(clinic)}<h2 class="h3" id="basic-info">병원 기본정보</h2><p class="hint">병원 이름·주소·우편번호·전화·공식 채널 주소(sameAs)를 여기서 고치면 화면(머리글·바닥글·오시는 길)과 검색엔진용 정보(스키마·llms.txt)에 함께 반영됩니다. 저장 후 1분 안에 바뀌며, 비워두고 저장하면 기본값을 사용합니다.</p>
+  <form method="post" class="admin-form" data-once>${EDITABLE_KEYS.filter(k => !['hoursNote', 'hoursException'].includes(k.key)).map((k) => { const v = settingDisplayValue(clinic, k.key); const id = 'set-' + k.key.replace(/[^A-Za-z0-9_-]/g, '-'); return html`<div class="field"><label for="${id}">${k.label} <small class="hint">${k.key}</small></label>${k.type === 'list' ? html`<textarea id="${id}" name="${k.key}" rows="${Math.max(4, v.split('\n').length + 1)}" spellcheck="false" autocapitalize="off">${v}</textarea>` : k.type === 'textarea' ? html`<textarea id="${id}" name="${k.key}" rows="3">${v}</textarea>` : html`<input id="${id}" name="${k.key}" value="${v}"${k.key === 'postalCode' ? html` inputmode="numeric" maxlength="5"` : ''}>`}${k.help ? html`<p class="hint">${k.help}</p>` : ''}</div>` })}
   <div class="admin-toolbar"><button type="submit" class="btn btn-primary">저장</button></div></form>`, 'settings')
 })
 admin.post('/settings', async (c) => {
@@ -524,7 +524,7 @@ admin.post('/settings', async (c) => {
     entries.hours = JSON.stringify(hours)
   }
   for (const k of EDITABLE_KEYS) if (k.key in f) entries[k.key] = String(f[k.key] ?? '')
-  if (Object.entries(entries).some(([key,value]) => !validSetting(key,value))) return c.text('설정값 형식을 확인해 주세요. 주소는 http/https, 분석 ID는 정식 ID만 허용합니다.',400)
+  if (Object.entries(entries).some(([key,value]) => !validSetting(key,value))) return c.text('설정값 형식을 확인해 주세요. 우편번호는 숫자 5자리, 채널·프로필 주소는 http/https 로 시작하는 주소(한 줄에 하나), 분석 ID는 정식 ID만 허용합니다. 뒤로 돌아가 수정해 주세요.',400)
   await saveSettings(c.env.DB, entries)
   invalidateClinicCache()
   return c.redirect('/admin/settings?saved=1' + (f.hoursIncluded === '1' ? '#hours' : ''))

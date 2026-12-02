@@ -12,13 +12,16 @@ export const clinicDefaults = {
   mission: '환자가 자신의 상태를 충분히 이해하고, 부담 가능한 범위에서 꼭 필요한 치료를 제때 받을 수 있도록 돕습니다.',
   phone: '031-256-2872',
   phoneTel: '+82-31-256-2872',
-  address: '경기도 수원시 팔달구 화양로 34, 신우상가 2층 206·207호 (화서동)',
-  addressShort: '수원시 팔달구 화양로 34, 2층',
+  // 주소·우편번호·전화 표기 기준 = 원장 지정 (2026-12-02 카톡). 네이버 플레이스 도로명·지번과 같고,
+  // 우편번호 16439는 행정안전부 도로명주소 DB(카카오 우편번호 서비스)에서 '화양로 34'로 확인.
+  address: '경기 수원시 팔달구 화양로 34 신우상가 2층 206, 207호',
+  addressShort: '수원시 팔달구 화양로 34 신우상가 2층 206, 207호',
+  addressJibun: '경기 수원시 팔달구 화서동 206-8',
   region: '수원시 팔달구 화서동',
   city: '수원',
   district: '팔달구',
   dong: '화서동',
-  postalCode: '16430',
+  postalCode: '16439',
   // 네이버 플레이스 좌표 (2026-11-10 확인)
   geo: { lat: 37.2810569, lng: 126.9971351 },
   directions: {
@@ -58,6 +61,20 @@ export const clinicDefaults = {
     instagram: 'https://www.instagram.com/seouldodam',
     kakao: 'http://pf.kakao.com/_pLxlBn',
   },
+  // 검색엔진용 공식 채널(Dentist 스키마 sameAs) — 원장 지정 목록 (2026-12-02). 유튜브는 개인 채널이라 제외.
+  // 관리자 > 진료시간·기본정보에서 한 줄에 하나씩 수정 (site_settings sameAs).
+  sameAs: [
+    'https://m.place.naver.com/hospital/13229580/home',
+    'https://m.booking.naver.com/booking/13/bizes/1258951',
+    'https://blog.naver.com/verygood2875',
+    'https://dodamdc.tistory.com/',
+    'https://medium.com/@huilimhan',
+    'https://www.quora.com/profile/Huilim-Han',
+    'https://www.instagram.com/seouldodam',
+    'http://pf.kakao.com/_pLxlBn',
+  ] as string[],
+  // 의료진 Person 스키마 sameAs 덮어쓰기 (slug → 주소 목록). 비어 있으면 data/doctors.ts 의 sameAs 사용.
+  doctorSameAs: {} as Record<string, string[]>,
   reviews: { count: 782, asOf: '2026년 8월', source: '네이버 방문자 리뷰' },
   email: 'verygood2875@gmail.com',
   // 신청서 Q24–25 + 회신서 A9 원문 재확인 (2026-09-06): 깔끔·모던 + 따뜻·친근.
