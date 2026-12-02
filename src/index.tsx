@@ -18,6 +18,7 @@ import content from './routes/content'
 import aiChat from './routes/ai-chat'
 import columnApi, { publishDueColumns } from './routes/column-api'
 import conversions from './lib/conversions'
+import intl from './i18n/routes'
 
 import { firstVisitPage } from './pages/journey'
 import { symptomCheckPage } from './pages/symptom-check'
@@ -117,6 +118,8 @@ app.route('/admin', admin)
 app.route('/', conversions)
 app.route('/', content)
 app.route('/', aiChat)
+// 외국어판 /en·/ja·/zh (i18n/) — 구글에만 검색 제외(google-hide), 사이트맵 미포함
+app.route('/', intl)
 
 // ---------- Public pages ----------
 app.get('/', (c) => homePage(c))

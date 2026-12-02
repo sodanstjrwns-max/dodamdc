@@ -12,6 +12,7 @@ export const EDITABLE_KEYS: { key: string; label: string; type?: 'text' | 'texta
   { key: 'phone', label: '대표 전화', help: '예: 031-256-2872. 전화 걸기 버튼과 검색엔진용 전화번호도 함께 바뀝니다.' },
   { key: 'address', label: '도로명 주소', help: '예: 경기 수원시 팔달구 화양로 34 신우상가 2층 206, 207호. 하단 사업자 표기·오시는 길·검색엔진용 주소에 쓰입니다.' },
   { key: 'addressJibun', label: '지번 주소', help: '예: 경기 수원시 팔달구 화서동 206-8. 오시는 길에 함께 표시됩니다.' },
+  { key: 'addressEn', label: '영문 주소 (외국어 페이지용)', help: '영어·일본어·중국어 페이지(/en·/ja·/zh)와 그 검색엔진용 주소에 쓰입니다. 예: 2F (Units 206–207), Sinu Sangga, 34 Hwayang-ro, Paldal-gu, Suwon-si, Gyeonggi-do' },
   { key: 'postalCode', label: '우편번호 (5자리)', help: '오시는 길 화면과 검색엔진용 주소(postalCode)에 쓰입니다.' },
   { key: 'addressShort', label: '주소 (짧게)', help: '페이지 아래 상담 안내 줄 등 짧은 자리에 쓰입니다.' },
   { key: 'hoursNote', label: '진료시간 비고' },
@@ -67,7 +68,7 @@ export function validSetting(key: string, value: string): boolean {
   if (isListKey(key)) { const list = parseUrlList(value); return list.length <= MAX_LIST && list.every(safeHttpUrl) }
   if (key === 'postalCode') return /^\d{5}$/.test(value)
   if (['name', 'nameEn', 'shortName'].includes(key)) return value.length <= 100 && !/[<>]/.test(value)
-  if (['address', 'addressJibun', 'addressShort'].includes(key)) return value.length <= 200 && !/[<>]/.test(value)
+  if (['address', 'addressJibun', 'addressShort', 'addressEn'].includes(key)) return value.length <= 200 && !/[<>]/.test(value)
   if (key === 'ga4') return /^G-[A-Z0-9]{4,20}$/.test(value)
   if (key === 'gsc' || key === 'naverVerify') return /^[A-Za-z0-9_-]{8,256}$/.test(value)
   if (key === 'reviews.count') return /^\d{1,8}$/.test(value)

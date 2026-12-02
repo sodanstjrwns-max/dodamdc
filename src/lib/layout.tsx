@@ -11,6 +11,7 @@ import { getNaverBookingUrl } from '../data/clinic'
 import { clinicStatus, KR_HOLIDAYS, substituteWednesdays, substituteWednesdayHours, thisWeekSpecialLines, clientSpecialDays, effectiveHours, extraOpenOn, extraClosedOn, kstNow, toYmd, SUBSTITUTE_WEDNESDAY_NOTE } from './clinic-status'
 import { conversionScope, conversionMeta } from './conversions'
 import { aiChatEnabled, aiChatFab, aiChatWidget } from './ai-chat'
+import { hreflangLinks, isTranslated, langSwitchHtml, langLinksHtml } from '../i18n/locales'
 
 const escAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
@@ -53,6 +54,7 @@ export function Layout(c: Context<Env>, meta: PageMeta, body: any) {
 <meta name="description" content="${description}">
 ${meta.path === '/symptom-check' ? '' : conversionMeta(c, meta.path)}
 <link rel="canonical" href="${url}">
+${isTranslated(path) ? raw(hreflangLinks(siteUrl, path)) : ''}
 ${noindex ? raw('<meta name="robots" content="noindex, follow">') : raw('<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">')}
 <meta property="og:type" content="${meta.type || 'website'}">
 <meta property="og:site_name" content="${clinic.name}">
@@ -85,7 +87,7 @@ ${clinic.naverVerify ? raw(`<meta name="naver-site-verification" content="${escA
 <link rel="preload" href="/static/fonts/WantedSansCore-v2.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/fonts/wanted-subsets.css?v=2">
 <link rel="stylesheet" href="/static/style.css?v=11">
-<link rel="stylesheet" href="/static/kinetic.css?v=28">
+<link rel="stylesheet" href="/static/kinetic.css?v=29">
 ${meta.path === '/symptom-check' ? html`<link rel="stylesheet" href="/static/symptom-check.css?v=1">` : ''}
 ${meta.path === '/encyclopedia' || meta.path.startsWith('/encyclopedia/') ? html`<link rel="stylesheet" href="/static/encyclopedia.css?v=20261008">` : ''}
 ${meta.path === '/handover' ? html`<link rel="stylesheet" href="/static/handover.css?v=2">` : ''}
@@ -168,6 +170,7 @@ ${publicAnalytics ? raw('<script defer src="https://pf-dashboard-2nt.pages.dev/b
       ${user
         ? html`<a href="/auth/mypage" class="header-user">${user.name}님</a>`
         : html`<a href="/auth/login" class="header-login">로그인</a>`}
+      ${raw(langSwitchHtml('ko', path, { label: 'Language · 언어: English, 日本語, 简体中文', className: 'lang-switch-ko' }))}
       ${naverBookingLink(clinic, 'btn btn-primary btn-sm header-cta') || html`<a href="/reservation" class="btn btn-primary btn-sm header-cta">진료 예약 <span aria-hidden="true">↗</span></a>`}
       <button class="menu-toggle" id="menu-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-nav"><span></span><span></span><span></span></button>
     </div>
@@ -190,6 +193,7 @@ ${publicAnalytics ? raw('<script defer src="https://pf-dashboard-2nt.pages.dev/b
       <li class="mobile-nav-actions">
         ${user ? html`<a href="/auth/mypage">마이페이지</a>` : html`<a href="/auth/login">로그인</a><a href="/auth/register">회원가입</a>`}
       </li>
+      <li class="mobile-nav-langs">${raw(langLinksHtml('ko', path, { label: 'Language · 언어' }))}</li>
     </ul>
     <p class="mobile-nav-hours">${hoursToday}<br>${clinic.hoursException}</p>
   </nav>
@@ -259,6 +263,7 @@ ${publicAnalytics ? raw('<script defer src="https://pf-dashboard-2nt.pages.dev/b
     <nav class="footer-links" aria-label="정책">
       <a href="/privacy">개인정보처리방침</a><a href="/terms">이용약관</a><a href="/sitemap">사이트맵</a><a href="/admin">관리자</a>
     </nav>
+    ${raw(langLinksHtml('ko', path, { label: 'Language · 언어', className: 'footer-langs' }))}
     <p class="footer-copy">© ${new Date().getFullYear()} ${clinic.name}. All rights reserved.</p>
   </div>
   <p class="footer-wordmark" aria-hidden="true">DODAM.</p>

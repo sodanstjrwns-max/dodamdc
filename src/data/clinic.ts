@@ -17,6 +17,8 @@ export const clinicDefaults = {
   address: '경기 수원시 팔달구 화양로 34 신우상가 2층 206, 207호',
   addressShort: '수원시 팔달구 화양로 34 신우상가 2층 206, 207호',
   addressJibun: '경기 수원시 팔달구 화서동 206-8',
+  // 외국어판(/en·/ja·/zh) 주소 — 도로명주소 영문 표기(행안부 로마자 표기 순서: 상세 → 도로명 → 구 → 시 → 도). 관리자에서 수정 가능(addressEn).
+  addressEn: '2F (Units 206–207), Sinu Sangga, 34 Hwayang-ro, Paldal-gu, Suwon-si, Gyeonggi-do',
   region: '수원시 팔달구 화서동',
   city: '수원',
   district: '팔달구',

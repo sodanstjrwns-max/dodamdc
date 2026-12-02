@@ -11,11 +11,15 @@
 // 가리는 구역
 //   /encyclopedia, /encyclopedia/*  — 치과 백과사전(목록 + 용어 약 508쪽)
 //   /area, /area/*                  — 지역 목록 + 화서역을 뺀 12개 지역의 지역×진료 조합(12 × 12)
+//   /en, /ja, /zh 와 그 아래 전부    — 외국어판(2026-12-02 신설). 새 구역은 처음부터 구글에만 가린다(AGENTS.md).
+//                                     사이트맵에도 넣지 않는다. 네이버·빙·일반 방문자에게는 그대로 보인다.
 // 남기는 구역(이 함수가 false)
 //   /area/hwaseo-station            — 주 지역 허브
 //   /area/hwaseo-station-*          — 화서역×진료 조합 12쪽(/area/hwaseo-station-implant 등). 병원 소재 역이라
 //                                     "화서역 임플란트" 같은 목표 검색어의 착지 페이지다. 화서동(/area/hwaseo-vpt 등)은 가린다.
 //   홈·진료·의료진·비용·소개·오시는 길·예약·FAQ·공지·치료 사례·언론보도·칼럼(전부 D1 에서 오는 글) 등 나머지 전부
+
+import { INTL_PATH } from '../i18n/locales'
 
 export const GOOGLE_HIDE_HEADER = 'googlebot: noindex'
 
@@ -27,6 +31,7 @@ export const isGoogleCrawler = (ua?: string | null) => /googlebot|google-inspect
 
 /** 구글에만 검색 제외할 경로인가. 판정은 이 함수 한 곳에서만 한다. */
 export function isGoogleHiddenPath(pathname: string): boolean {
+  if (INTL_PATH.test(pathname)) return true
   if (pathname === '/encyclopedia' || pathname.startsWith('/encyclopedia/')) return true
   if (pathname === '/area') return true
   if (pathname.startsWith('/area/')) return !KEEP_AREA.test(pathname)
