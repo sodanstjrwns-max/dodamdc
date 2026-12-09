@@ -10,6 +10,7 @@ import { trackView } from './lib/util'
 import { requestSecurity, requestLimit } from './lib/security'
 import { resolveSiteUrl, isoDate, xmlEscape } from './lib/seo'
 import { isGoogleCrawler, isGoogleHiddenPath, GOOGLE_HIDE_HEADER } from './lib/google-hide'
+import { installGoogleSitemap } from './lib/google-sitemap'
 import { getNaverBookingUrl } from './data/clinic'
 
 import auth from './routes/auth'
@@ -42,6 +43,9 @@ import { PAGE_LASTMOD, DOCTOR_LASTMOD, TREATMENT_LASTMOD, AREA_LASTMOD } from '.
 import { areaPages, getAreaPage } from './data/areas'
 
 const app = new Hono<Env>()
+
+// ===== 구글용 사이트맵 정리 (2026-12-09) — 구글 크롤러에는 가린 주소를 뺀 사이트맵, /sitemap-cleanup.xml 은 서치 콘솔 제출용. 설명은 lib/google-sitemap.ts =====
+installGoogleSitemap(app, { isCrawler: isGoogleCrawler, isHidden: isGoogleHiddenPath, hiddenSince: '2026-11-10' })
 
 // ---------- Global middleware ----------
 // 구글 전용 검색 제외(lib/google-hide.ts): 맨 바깥 미들웨어라 다른 모든 처리가 끝난 최종 응답에만 손댄다.
