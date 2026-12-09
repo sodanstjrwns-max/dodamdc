@@ -193,15 +193,17 @@ export function webpageLd(meta: PageMeta, siteUrl: string, path: string, imageSi
     publisher: { '@id': siteUrl + '/#clinic' },
     breadcrumb: meta.crumbs && meta.crumbs.length > 1 ? { '@id': absUrl(siteUrl, path + '#breadcrumb') } : undefined,
     mainEntity: meta.type === 'profile' ? { '@id': absUrl(siteUrl, meta.path + '#person') } : meta.path.startsWith('/treatments/') ? { '@id': absUrl(siteUrl, meta.path + '#procedure') } : meta.path.startsWith('/encyclopedia/') ? { '@id': absUrl(siteUrl, meta.path + '#term') } : article ? { '@id': article['@id'] } : undefined,
-    author: meta.author ? { '@id': absUrl(siteUrl, `/doctors/${meta.author.slug}#person`) } : undefined,
+    // 글 페이지: 글 노드(Article·BlogPosting)와 같은 제목·작성자 — 의료진 작성 글은 그 의료진, 병원 발행 글은 병원(2026-12-09 구조 점검)
+    headline: article ? article.headline : undefined,
+    author: meta.author ? { '@id': absUrl(siteUrl, `/doctors/${meta.author.slug}#person`) } : article ? article.author : undefined,
     reviewedBy: meta.reviewer ? { '@id': absUrl(siteUrl, `/doctors/${meta.reviewer.slug}#person`) } : undefined,
     citation: meta.citations,
     lastReviewed: isoDate(meta.reviewedAt), datePublished: isoDate(meta.publishedAt), dateModified: isoDate(meta.modifiedAt),
     speakable: meta.speakable?.length ? { '@type': 'SpeakableSpecification', cssSelector: meta.speakable } : undefined,
     about: meta.aboutId ? { '@id': absUrl(siteUrl, meta.aboutId) } : meta.aboutPath ? { '@id': absUrl(siteUrl, meta.aboutPath + '#procedure') } : undefined,
     spatialCoverage: meta.spatialCoverage,
-    // 페이지 대표 사진(og·본문 첫 사진과 같은 사진). 기본 로고 og는 넣지 않는다.
-    image: meta.image ? { '@type': 'ImageObject', url: absUrl(siteUrl, meta.image), ...(imageSize ? { width: imageSize.width, height: imageSize.height } : {}) } : undefined,
+    // 페이지 대표 사진(og·본문 첫 사진과 같은 사진). 기본 로고 og는 넣지 않는다(글 페이지만 글 노드의 대표 이미지를 따른다).
+    image: meta.image ? { '@type': 'ImageObject', url: absUrl(siteUrl, meta.image), ...(imageSize ? { width: imageSize.width, height: imageSize.height } : {}) } : article ? article.image : undefined,
     primaryImageOfPage: meta.image ? { '@type': 'ImageObject', url: absUrl(siteUrl, meta.image) } : undefined,
   }
 }
@@ -286,7 +288,8 @@ export function articleLd(a: { title: string; description: string; path: string;
     ...(a.author && a.authorPath ? { reviewedBy: { '@id': absUrl(siteUrl, a.authorPath + '#person') } } : {}),
     ...(a.keywords ? { keywords: a.keywords } : {}),
     headline: a.title, description: a.description, inLanguage: 'ko-KR',
-    image: a.image ? { '@type': 'ImageObject', url: absUrl(siteUrl, a.image) } : undefined,
+    // 글 대표 이미지(썸네일 → 본문 첫 이미지), 없으면 병원 대표(og) 이미지
+    image: a.image ? { '@type': 'ImageObject', url: absUrl(siteUrl, a.image) } : { '@type': 'ImageObject', url: absUrl(siteUrl, OG_IMAGE), ...OG_IMAGE_SIZE },
     // Editorial columns name their doctor; clinic notices use the publishing organization.
     author: a.author && a.authorPath ? { '@type': 'Person', '@id': absUrl(siteUrl, a.authorPath + '#person'), name: a.author, url: absUrl(siteUrl, a.authorPath) } : { '@id': absUrl(siteUrl, '/#clinic') },
     publisher: { '@id': absUrl(siteUrl, '/#clinic') },

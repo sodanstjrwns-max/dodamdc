@@ -47,7 +47,7 @@ ${pageHero({ eyebrow: '자주 묻는 질문', title: html`궁금한 점,<br>먼�
   </div>
 </section>
 ${ctaStrip(clinic, { title: '답을 못 찾으셨나요?', sub: `전화 ${clinic.phone} 또는 카카오톡 채널로 물어보세요. 진료 중에는 회신이 늦을 수 있습니다.` })}`
-  return c.html(Layout(c, { title: '자주 묻는 질문 (FAQ)', description: `서울도담치과 FAQ ${all.length}문항. 진료시간·주차·비용부터 신경치료·임플란트·잇몸치료·사랑니까지 한휘림 원장이 직접 답합니다.`, path: '/faq', jsonld: [faqLd(generalFaqs, `${c.get('siteUrl')}/faq`)], crumbs: [{ name: '홈', href: '/' }, { name: 'FAQ', href: '/faq' }] }, body))
+  return c.html(Layout(c, { title: '자주 묻는 질문 (FAQ)', description: `수원 화서동 서울도담치과의원 자주 묻는 질문(FAQ) ${all.length}문항. 진료시간·주차·비용부터 신경치료·임플란트·잇몸치료·사랑니까지 한휘림 원장이 직접 답합니다.`, path: '/faq', jsonld: [faqLd(generalFaqs, `${c.get('siteUrl')}/faq`)], crumbs: [{ name: '홈', href: '/' }, { name: 'FAQ', href: '/faq' }] }, body))
 }
 
 // 백과사전은 전용 읽기·탐색 페이지에서 관리합니다.

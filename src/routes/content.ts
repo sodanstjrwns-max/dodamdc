@@ -276,7 +276,7 @@ content.get('/notice', async (c) => {
 <section class="section"><div class="container container-narrow">
   ${rows.length ? html`<ul class="notice-list reveal in">${rows.map((n: any) => html`<li class="notice-row ${n.pinned ? 'pinned' : ''}">${n.pinned ? html`<span class="tag">공지</span>` : ''}<a href="/notice/${n.id}">${n.title}</a><span class="date">${fmtDate(n.created_at)}</span></li>`)}</ul>${paginate('/notice', page, total, 20)}` : html`<section class="empty-content"><p class="edition-label">CLINIC NEWS</p><h2>현재 등록된 공지가 없습니다.</h2><p>진료시간과 내원 안내는 아래에서 확인해 주세요.<br>방문 전 궁금한 점은 전화로 문의하실 수 있습니다.</p><a href="/hours" class="editorial-link">진료시간 확인하기 <span aria-hidden="true">↗</span></a></section>`}
 </div></section>`
-  return c.html(Layout(c, { title: '공지사항', description: '서울도담치과 공지사항. 휴진 안내, 진료시간 변경, 병원 소식.', path: '/notice', noindex: page > 1 && !rows.length, crumbs: [{ name: '홈', href: '/' }, { name: '공지사항', href: '/notice' }] }, body))
+  return c.html(Layout(c, { title: '공지사항', description: '수원시 팔달구 화서동 서울도담치과의원 공지사항. 휴진 안내, 진료시간 변경, 병원 소식을 전합니다. 내원하시기 전에 최근 공지를 확인해 주세요.', path: '/notice', noindex: page > 1 && !rows.length, crumbs: [{ name: '홈', href: '/' }, { name: '공지사항', href: '/notice' }] }, body))
 })
 
 content.get('/notice/:id', async (c) => {
