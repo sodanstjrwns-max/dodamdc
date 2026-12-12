@@ -12,7 +12,7 @@ const auth = new Hono<Env>()
 
 const safeNext = (n?: string) => {
   if (!n || !n.startsWith('/') || /[\\\\\u0000-\u0020]/.test(n) || n.startsWith('//')) return '/'
-  try { const url = new URL(n, 'https://local.invalid'); return url.origin === 'https://local.invalid' ? url.pathname + url.search + url.hash : '/' } catch { return '/' }
+  try { const url = new URL(n, 'https://local.invalid'); return url.origin === 'https://local.invalid' && !url.pathname.startsWith('//') ? url.pathname + url.search + url.hash : '/' } catch { return '/' }
 }
 
 function googleBtn(c: any, next: string) {

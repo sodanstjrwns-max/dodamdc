@@ -99,7 +99,8 @@ app.use('*', async (c, next) => {
   if (url.origin !== siteUrl || /^\/(admin|auth|api|health)(\/|$)/.test(url.pathname)) c.header('X-Robots-Tag', 'noindex, follow')
   // Normalize public trailing-slash duplicates, without redirecting POSTs or R2 keys.
   if ((c.req.method === 'GET' || c.req.method === 'HEAD') && url.pathname.length > 1 && url.pathname.endsWith('/') && !/^\/(files|api|auth|admin)(\/|$)/.test(url.pathname)) {
-    return c.redirect(url.pathname.replace(/\/+$/, '') + url.search, 301)
+    // 앞의 // 도 하나로 — 그대로 두면 //다른주소/ 가 다른 사이트로 나간다
+    return c.redirect('/' + url.pathname.replace(/^\/+|\/+$/g, '') + url.search, 301)
   }
   if (c.req.method === 'GET' && !/^\/(admin|api|auth|files)(\/|$)/.test(url.pathname)) await publishDueColumns(c)
   c.set('nonce', crypto.randomUUID().replace(/-/g, ''))
