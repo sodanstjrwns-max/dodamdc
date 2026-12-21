@@ -75,6 +75,7 @@ ${meta.author || meta.reviewer ? html`<meta name="author" content="${(meta.autho
 <meta name="twitter:image:alt" content="${meta.imageAlt || meta.title}">
 ${clinic.gsc ? raw(`<meta name="google-site-verification" content="${escAttr(clinic.gsc)}">`) : ''}
 ${clinic.naverVerify ? raw(`<meta name="naver-site-verification" content="${escAttr(clinic.naverVerify)}">`) : ''}
+${clinic.bingVerify ? raw(`<meta name="msvalidate.01" content="${escAttr(clinic.bingVerify)}">`) : ''}
 <meta name="theme-color" content="${clinic.brand.primary}">
 <meta name="geo.region" content="KR-41"><meta name="geo.placename" content="수원시 팔달구 화서동">
 <meta name="geo.position" content="${clinic.geo.lat};${clinic.geo.lng}"><meta name="ICBM" content="${clinic.geo.lat}, ${clinic.geo.lng}">

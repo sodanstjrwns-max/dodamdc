@@ -34,6 +34,7 @@ export const EDITABLE_KEYS: { key: string; label: string; type?: 'text' | 'texta
   { key: 'ga4', label: 'GA4 측정 ID (G-XXXX)' },
   { key: 'gsc', label: 'Google Search Console 인증 메타 content' },
   { key: 'naverVerify', label: '네이버 서치어드바이저 인증 content' },
+  { key: 'bingVerify', label: 'Bing 웹마스터 도구 인증 content (msvalidate.01)' },
 ]
 
 const LIST_KEYS = new Set(EDITABLE_KEYS.filter(k => k.type === 'list').map(k => k.key))
@@ -70,7 +71,7 @@ export function validSetting(key: string, value: string): boolean {
   if (['name', 'nameEn', 'shortName'].includes(key)) return value.length <= 100 && !/[<>]/.test(value)
   if (['address', 'addressJibun', 'addressShort', 'addressEn'].includes(key)) return value.length <= 200 && !/[<>]/.test(value)
   if (key === 'ga4') return /^G-[A-Z0-9]{4,20}$/.test(value)
-  if (key === 'gsc' || key === 'naverVerify') return /^[A-Za-z0-9_-]{8,256}$/.test(value)
+  if (key === 'gsc' || key === 'naverVerify' || key === 'bingVerify') return /^[A-Za-z0-9_-]{8,256}$/.test(value)
   if (key === 'reviews.count') return /^\d{1,8}$/.test(value)
   if (key === 'phone') return /^[+\d() -]{8,30}$/.test(value)
   if (key === 'email') return /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(value)

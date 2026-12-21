@@ -92,6 +92,7 @@ ${imageSize ? html`<meta property="og:image:width" content="${imageSize.width}">
 <meta name="twitter:image" content="${image}">
 ${clinic.gsc ? raw(`<meta name="google-site-verification" content="${escAttr(clinic.gsc)}">`) : ''}
 ${clinic.naverVerify ? raw(`<meta name="naver-site-verification" content="${escAttr(clinic.naverVerify)}">`) : ''}
+${clinic.bingVerify ? raw(`<meta name="msvalidate.01" content="${escAttr(clinic.bingVerify)}">`) : ''}
 <meta name="theme-color" content="${clinic.brand.primary}">
 <link rel="icon" href="/favicon.ico?v=fav20261014" sizes="any">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png?v=fav20261014">
