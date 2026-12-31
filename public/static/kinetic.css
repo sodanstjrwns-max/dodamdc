@@ -741,3 +741,46 @@
 @media(min-width:1200px) and (max-width:1365.98px){.experience-theme .gnb-list>li>a{padding-inline:13px}}
 /* 진료 상태 칩의 상세 문구는 1500px 이상에서만 — 1280–1439px 가로 넘침(기존 문제) 수정과 언어 전환 자리 확보. 상세는 title 툴팁에 그대로 */
 @media(min-width:1280px) and (max-width:1499.98px){.clinic-status .status-detail{display:none}}
+
+/* ── 당일 크라운·인레이 (2026-12-31 한휘림 원장 요청) + 대표 공지 상단 띠 ── */
+.home-top-notice{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px var(--gutter);background:var(--brand,#0069b3);color:#fff;font-size:14px;line-height:1.4}
+.home-top-notice span{flex:none;padding:2px 8px;border-radius:999px;background:#ffffff2b;font-size:12px;font-weight:700}
+.home-top-notice strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}
+.home-top-notice i{font-style:normal}
+.same-day-banner{display:flex;align-items:center;gap:16px;padding:8px 20px 8px 8px;background:#fff;border:1px solid #cfe0ec;border-radius:18px;box-shadow:0 12px 28px #0b2a4a14;color:var(--ink);transition:border-color .2s}
+.same-day-banner:hover{border-color:var(--brand)}
+.same-day-banner-img{flex:none;width:96px;aspect-ratio:4/3;overflow:hidden;border-radius:12px;background:#fff}
+.same-day-banner-img img{width:100%;height:100%;object-fit:contain}
+.same-day-banner-copy{flex:1;min-width:0;display:grid;gap:2px}
+.same-day-banner-copy strong{font-size:19px;font-weight:760;letter-spacing:-.03em;line-height:1.35;color:var(--brand-dark,#00548f)}
+.same-day-banner-copy span{font-size:13.5px;line-height:1.5;color:var(--ink-2)}
+.same-day-banner-arrow{flex:none;font-size:20px;color:var(--brand)}
+.experience-theme.kinetic-home .kinetic-hero-layout{position:relative}
+@media(min-width:1001px){.same-day-banner-hero{position:absolute;z-index:3;top:16px;right:0;width:min(46%,480px)}.experience-theme.kinetic-home .hero-portrait-stage{padding-top:112px}.experience-theme.kinetic-home .hero-portrait-backdrop{top:100px}.experience-theme.kinetic-home .hero-portrait-quote{top:132px}}
+@media(max-width:1000px){.same-day-banner-hero{grid-column:1/-1;margin-top:18px}}
+@media(max-width:760px){.same-day-banner{gap:12px;padding:6px 14px 6px 6px;border-radius:14px}.same-day-banner-img{width:76px}.same-day-banner-copy strong{font-size:16.5px}.same-day-banner-copy span{font-size:12.5px}.same-day-banner-hero{margin-top:14px}.experience-theme.kinetic-home .kinetic-hero-copy{padding-top:18px}}
+.intl-hero .same-day-banner{max-width:480px;margin-bottom:28px}
+.same-day-note{margin:0 0 40px;padding:28px 32px;border:1px solid #cfe0ec;border-left:4px solid var(--brand);border-radius:16px;background:#fff}
+.same-day-section .same-day-note{margin:0}
+.same-day-note :is(h2,h3){margin:0 0 10px;font-size:22px;line-height:1.4;font-weight:760;letter-spacing:-.03em}
+.same-day-note p{margin:0;font-size:16px;line-height:1.85}
+.same-day-links{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:14px!important}
+.same-day-detail{margin:0 0 56px}
+.same-day-detail>h3{margin:36px 0 14px;font-size:20px;font-weight:740}
+.same-day-detail h2+.lead{margin-top:14px}
+.same-day-detail p{line-height:1.85}
+.same-day-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:24px}
+.same-day-photos figure{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#fff}
+.same-day-photos img{width:100%;aspect-ratio:4/3;object-fit:contain}
+.same-day-photos figcaption{padding:4px 20px 18px;font-size:15px;line-height:1.7;color:var(--ink-2)}
+.same-day-photos figcaption strong{display:block;color:var(--ink);font-size:16px}
+.same-day-photos figcaption small,.equip-credit{display:block;margin-top:6px;font-size:12px;color:var(--gray)}
+.equip-body .link-arrow{display:inline-flex;margin-top:12px}
+.same-day-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.same-day-steps li{display:flex;gap:14px;padding:18px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.same-day-steps li>span{flex:none;width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;font-size:14px;font-weight:700;display:grid;place-items:center}
+.same-day-steps p,.same-day-reasons p{margin:4px 0 0;font-size:15px;line-height:1.75;color:var(--ink-2)}
+.same-day-reasons{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.same-day-reasons li{padding-left:16px;border-left:3px solid #b9d5e8}
+.same-day-reasons li>p:only-child{margin:0}
+@media(max-width:600px){.same-day-photos,.same-day-steps{grid-template-columns:1fr}.same-day-note{padding:22px 20px}}

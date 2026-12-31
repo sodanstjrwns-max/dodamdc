@@ -4,6 +4,7 @@ import type { Env } from '../lib/types'
 import { Layout } from '../lib/layout'
 import { pageHero, faqList, ctaStrip } from '../lib/ui'
 import { faqLd } from '../lib/seo'
+import { sameDayNote } from '../lib/same-day'
 import { treatmentPricingUrl } from '../data/pricing'
 
 export function patientSituations(compact = false) {
@@ -90,5 +91,6 @@ export function firstVisitPage(c: Context<Env>) {
     <section class="visit-preparation" id="visit-preparation" aria-labelledby="preparation-title"><p class="edition-label">BEFORE YOU LEAVE</p><h2 id="preparation-title" class="h2">출발 전에, 이것만 확인해 주세요.</h2><ul class="preparation-list"><li><strong>본인 확인 준비</strong><p>건강보험 본인 확인을 위한 신분증. 예외·대체 수단은 병원에 문의해 주세요.</p></li><li><strong>복용약·기존 자료</strong><p>약 이름을 알 수 있는 목록이나 처방전, 가지고 계신 진료 자료. 약은 임의로 중단하지 마세요.</p></li><li><strong>예약·방문 정보</strong><p>신청한 경로의 일정 확인 안내, 진료시간과 휴진 공지를 확인해 주세요.</p></li></ul><nav class="guide-links" aria-label="출발 전 확인 링크"><a href="/hours">진료시간 ↗</a><a href="/notice">휴진 공지 ↗</a><a href="/directions">오시는 길·주차 ↗</a></nav></section>
     <section id="visit-steps"><h2 class="h2">예약부터 치료 계획까지, 여섯 걸음.</h2><ol class="visit-steps">${steps.map(([title, desc], i) => html`<li><span class="visit-step-number">0${i + 1}</span><div><h3>${title}</h3><p>${desc}</p>${i === 2 ? html`<nav class="guide-links" aria-label="내원 정보"><a href="/directions">오시는 길·주차 ↗</a><a href="/hours">진료시간 ↗</a><a href="/notice">공지사항 ↗</a></nav>` : ''}</div></li>`)}</ol></section>
     <aside class="consultation-guide" id="anxiety" aria-labelledby="anxiety-title"><p class="edition-label">TELL US FIRST</p><h2 id="anxiety-title">무서웠던 경험도 말씀해 주세요.</h2><p>마취 주사, 시린 느낌, 기구 소리처럼 불편했던 부분을 미리 알려주세요. 치료 도중 쉬고 싶을 때의 신호도 의료진과 상의해 보세요. 통증을 느끼는 정도는 개인마다 다릅니다.</p><p>서울도담치과는 수면(진정) 진료를 시행하지 않습니다.</p><nav class="guide-links" aria-label="통증 배려 안내"><a href="/floor-guide#equip-무통">실제 통증 배려 장비 보기 ↗</a><a href="/doctors/han-hwirim">한휘림 원장 소개 ↗</a></nav></aside>
+    ${sameDayNote()}
     <section id="first-visit-faq"><h2 class="h2">방문 전에 많이 궁금한 것</h2>${faqList(faqs)}</section></div></section>${ctaStrip(clinic, { title: '처음이라 궁금한 점부터 물어보세요.' })}`))
 }

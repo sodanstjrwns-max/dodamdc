@@ -25,6 +25,16 @@ export const imageManifest: Record<string, { width: number; height: number; srcs
     "height": 1254,
     "srcset": "/static/img/dodam-band-v2-sm.webp 640w, /static/img/dodam-band-v2.webp 1254w"
   },
+  "/static/img/dodam-cerec-primemill-v1.webp": {
+    "width": 1200,
+    "height": 900,
+    "srcset": "/static/img/dodam-cerec-primemill-v1-sm.webp 640w, /static/img/dodam-cerec-primemill-v1.webp 1200w"
+  },
+  "/static/img/dodam-cerec-speedfire-v1.webp": {
+    "width": 1200,
+    "height": 900,
+    "srcset": "/static/img/dodam-cerec-speedfire-v1-sm.webp 640w, /static/img/dodam-cerec-speedfire-v1.webp 1200w"
+  },
   "/static/img/dodam-checkup-v2.webp": {
     "width": 1400,
     "height": 1050,

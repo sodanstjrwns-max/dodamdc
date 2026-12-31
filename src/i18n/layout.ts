@@ -101,7 +101,7 @@ ${clinic.bingVerify ? raw(`<meta name="msvalidate.01" content="${escAttr(clinic.
 <link rel="manifest" href="/site.webmanifest">
 ${fontLinks}
 <link rel="stylesheet" href="/static/style.css?v=11">
-<link rel="stylesheet" href="/static/kinetic.css?v=29">
+<link rel="stylesheet" href="/static/kinetic.css?v=30">
 <link rel="stylesheet" href="/static/intl.css?v=${__INTL_V__}">
 ${(meta.jsonld || []).map((l) => raw(`<script type="application/ld+json">${JSON.stringify(l).replace(/</g, '\\u003c')}</script>`))}
 ${clinic.ga4 && analytics ? raw(`<script async src="https://www.googletagmanager.com/gtag/js?id=${escAttr(clinic.ga4)}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${escAttr(clinic.ga4)}',{anonymize_ip:true});</script>`) : ''}

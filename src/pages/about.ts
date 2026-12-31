@@ -8,6 +8,8 @@ import { getTreatment } from '../data/treatments'
 import { imageAttrs, pageHero, ctaStrip, reviewLine } from '../lib/ui'
 import { PRESS_SELECT, pressItem } from '../lib/press'
 import { NOT_AGENCY_SQL } from '../lib/authorship'
+import { sameDayNoteSection } from '../lib/same-day'
+import { SAME_DAY_PATH, cerecEquipment } from '../data/same-day'
 
 // ── 의료진 ───────────────────────────────────────────────
 export function doctorsIndex(c: Context<Env>) {
@@ -28,6 +30,7 @@ ${pageHero({ eyebrow: '의료진', title: html`한 명의 원장이<br>처음부
     </article>`)}
   </div>
 </section>
+${sameDayNoteSection()}
 ${ctaStrip(clinic)}`
   return c.html(Layout(c, { title: '의료진 소개', description: `서울도담치과의원 의료진 소개. 통합치의학과 전문의 한휘림 대표원장이 진단부터 치료, 경과 관찰까지 직접 담당합니다. 수원시 팔달구 화서동(화양로 34)에서 진료합니다.`, path: '/doctors', jsonld: doctors.map((d) => { const { memberOf: _societies, ...person } = physicianLd(d, clinic, c.get('siteUrl')); return person }), crumbs: [{ name: '홈', href: '/' }, { name: '의료진', href: '/doctors' }] }, body))
 }
@@ -101,6 +104,7 @@ ${press.length ? html`<section class="section section-bg doctor-press" id="press
     <div class="tx-grid stagger">${txs.map((t) => html`<a href="/treatments/${t.slug}" class="tx-item"><span class="tag ${t.core ? 'green' : 'gray'}">${t.core ? '핵심 진료' : t.category}</span><h3>${t.name}</h3><p>${t.short}</p></a>`)}</div>
   </div>
 </section>
+${sameDayNoteSection()}
 
 ${cases.length || columns.length ? html`<section class="section" id="doctor-content">
   <div class="container grid-2">
@@ -171,17 +175,19 @@ export function missionPage(c: Context<Env>) {
     </div>
   </div>
 </section>
+${sameDayNoteSection()}
 ${ctaStrip(clinic)}`
   return c.html(Layout(c, { title: '병원 미션 — 이해될 때까지 설명하고, 필요한 만큼만 치료합니다', description: `서울도담치과의 미션. ${clinic.mission} 설명·보존·무통·정직·기준·지속, 여섯 가지 약속.`, path: '/mission', bodyClass: 'mission-page', image: '/static/img/suwon-dodam-dental-treatment-explanation-v2.webp', imageAlt: '진료실에서 환자에게 설명하는 한휘림 원장', crumbs: [{ name: '홈', href: '/' }, { name: '병원 미션', href: '/mission' }] }, body))
 }
 
 // ── 장비·감염관리 (floor-guide) ─────────────────────────
-export const equipment = [
+export const equipment: { img: string; name: string; cat: string; d: string; credit?: string; link?: string }[] = [
   { img: 'dodam-pano-ct-v2', name: 'Vatech Green16 저선량 CT', cat: '진단', d: '임플란트·사랑니 수술 전 신경관과 뼈 두께를 3차원으로 확인합니다. 저선량 설계로 촬영 시 노출을 줄인 장비입니다.' },
   { img: 'dodam-qray-v2', name: 'Q-ray 형광 충치 진단기', cat: '진단', d: '형광 촬영으로 진행 중인 충치와 세균 활성을 확인해, 지켜봐도 되는 충치와 지금 치료할 충치를 구분합니다. 정기검진 때 이전 사진과 비교합니다.' },
   { img: 'dodam-pa-sensor-v2', name: '디지털 구내 센서', cat: '진단', d: '치아 사이 충치, 신경치료 진행 상황을 세부 촬영합니다. 촬영 즉시 모니터로 함께 봅니다.' },
   { img: 'dodam-portable-xray-v2', name: '포터블 X-ray', cat: '진단', d: '진료 도중 자리 이동 없이 촬영해 신경치료 길이 확인 등 단계별 점검이 빠릅니다.' },
-  { img: 'dodam-trios6-scanner-v2', name: 'TRIOS 6 구강스캐너', cat: '진단', d: '치아와 잇몸을 3차원으로 스캔해 인상재 없이 본을 뜹니다. 크라운·임플란트 보철 제작과 치료 전후 비교에 사용합니다.' },
+  { img: 'dodam-trios6-scanner-v2', name: 'TRIOS 6 구강스캐너', cat: '진단', d: '치아와 잇몸을 3차원으로 스캔해 인상재 없이 본을 뜹니다. 크라운·임플란트 보철 제작과 치료 전후 비교에 사용합니다.', link: SAME_DAY_PATH },
+  ...cerecEquipment,
   { img: 'dodam-intraosseous-quicksleeper-v2', name: 'Quick Sleeper5 골내마취기', cat: '무통', d: '치아 바로 옆 뼈로 마취액을 소량 주입해 해당 치아만 마취합니다. 입술·혀가 오래 얼얼한 느낌이 적습니다. 골내마취기는 Quick Sleeper5와 DENOPS-i 2대를 보유하고 있습니다.' },
   { img: 'dodam-intraosseous-denops-v2', name: 'DENOPS-i 골내마취기', cat: '무통', d: '컴퓨터가 마취액 주입 속도를 일정하게 조절하는 휴대형 골내마취기입니다. 주입 압력으로 인한 통증을 줄이도록 돕습니다.' },
   { img: 'dodam-iject-warmer-v2', name: 'I-JECT 컴퓨터 제어 마취기와 마취액 워머', cat: '무통', d: '컴퓨터 제어로 마취액을 천천히 일정하게 주입하고, 마취액은 체온에 가깝게 데워서 사용합니다. 마취 주사 시의 통증과 불편감을 줄이도록 돕는 장비입니다.' },
@@ -231,8 +237,8 @@ ${pageHero({ eyebrow: '장비 · 감염관리 · 둘러보기', title: html`눈�
 </section>
 ${cats.map((cat) => html`<section class="section ${cat === '무통' || cat === '감염관리' ? 'section-bg' : ''}" id="equip-${cat}">
   <div class="container">
-    <div class="section-head reveal"><p class="eyebrow">${cat}</p><h2 class="h2">${{ 진단: '보이는 만큼 정확해집니다', 무통: '아픈 지점을 하나씩 없앱니다', 신경치료: '신경치료를 제대로 하기 위한 장비', 보존: '자연치아를 남기는 재료', 진료: '진료 장비', 감염관리: '기본을 지키는 감염관리' }[cat] || cat}</h2></div>
-    <div class="equip-grid stagger">${equipment.filter((e) => e.cat === cat).map((e) => html`<article class="equip"><div class="equip-img"><img src="/static/img/${e.img}.webp" alt="${e.name}" ${imageAttrs(`/static/img/${e.img}.webp`, '(max-width: 760px) calc(100vw - 44px), (max-width: 1000px) 50vw, 600px', 640, 480)} loading="lazy" decoding="async"></div><div class="equip-body"><span class="tag gray">${e.cat}</span><h3>${e.name}</h3><p>${e.d}</p></div></article>`)}</div>
+    <div class="section-head reveal"><p class="eyebrow">${cat}</p><h2 class="h2">${{ 진단: '보이는 만큼 정확해집니다', 제작: '원내에서 크라운과 인레이를 제작합니다', 무통: '아픈 지점을 하나씩 없앱니다', 신경치료: '신경치료를 제대로 하기 위한 장비', 보존: '자연치아를 남기는 재료', 진료: '진료 장비', 감염관리: '기본을 지키는 감염관리' }[cat] || cat}</h2></div>
+    <div class="equip-grid stagger">${equipment.filter((e) => e.cat === cat).map((e) => html`<article class="equip"><div class="equip-img"><img src="/static/img/${e.img}.webp" alt="${e.name}" ${imageAttrs(`/static/img/${e.img}.webp`, '(max-width: 760px) calc(100vw - 44px), (max-width: 1000px) 50vw, 600px', 640, 480)} loading="lazy" decoding="async"></div><div class="equip-body"><span class="tag gray">${e.cat}</span><h3>${e.name}</h3><p>${e.d}</p>${e.credit ? html`<small class="equip-credit">${e.credit}</small>` : ''}${e.link ? html`<a href="${e.link}" class="link-arrow">당일 크라운·인레이 안내</a>` : ''}</div></article>`)}</div>
   </div>
 </section>`)}
 <section class="section" id="gallery">
@@ -242,12 +248,13 @@ ${cats.map((cat) => html`<section class="section ${cat === '무통' || cat === '
   </div>
 </section>
 ${ctaStrip(clinic, { title: '직접 보시면 더 잘 아실 수 있습니다' })}`
-  return c.html(Layout(c, { title: '장비·감염관리 — 겉은 소박해도 안은 다릅니다', description: '서울도담치과의 진단·무통·신경치료·감염관리 장비. Vatech 저선량 CT, 큐레이, 무통마취기, Class B 고압멸균기, 플라즈마 소독기, 기구별 밀봉 포장. 병원 공간 둘러보기.', path: '/floor-guide', image: '/static/img/dodam-sterilization-v2.webp', crumbs: [{ name: '홈', href: '/' }, { name: '장비·감염관리', href: '/floor-guide' }] }, body))
+  return c.html(Layout(c, { title: '장비·감염관리 — 겉은 소박해도 안은 다릅니다', description: '서울도담치과의 진단·무통·신경치료·감염관리 장비. Vatech 저선량 CT, 큐레이, 무통마취기, 당일 크라운·인레이를 만드는 세렉(CEREC) 프라임밀·스피드파이어, Class B 고압멸균기, 플라즈마 소독기, 기구별 밀봉 포장. 병원 공간 둘러보기.', path: '/floor-guide', jsonld: [{ '@context': 'https://schema.org', '@type': 'ItemList', '@id': `${c.get('siteUrl')}/floor-guide#equipment`, name: '서울도담치과의원 장비 목록', numberOfItems: equipment.length, itemListElement: equipment.map((e, i) => ({ '@type': 'ListItem', position: i + 1, name: e.name, description: e.d })) }], image: '/static/img/dodam-sterilization-v2.webp', crumbs: [{ name: '홈', href: '/' }, { name: '장비·감염관리', href: '/floor-guide' }] }, body))
 }
 
 // ── 서울도담치과의 특별함 (/special) ─────────────────────
 // 2026-11-08 한휘림 원장 요청: 실장 퇴사 후 원장이 직접 상담 → 홈 첫 화면 문구 + 별도 페이지.
 // 문구는 원장이 보낸 검토안(dodam-special-page-review-2026-11-08.html) 본문 그대로. 결과 보장·비용·장비 문구는 넣지 않는다.
+// 2026-12-30 같은 원장 요청으로 당일 크라운·인레이 공통 안내만 아래에 덧붙인다.
 export function specialPage(c: Context<Env>) {
   const clinic = c.get('clinic') as any
   const dr = doctors[0]
@@ -265,6 +272,7 @@ ${pageHero({ eyebrow: 'WHY DODAM', title: `${clinic.name}의 특별함`, lead: '
     <p class="special-doctor"><a href="/doctors/${dr.slug}">${dr.name} 대표원장 소개 보기 <span aria-hidden="true">→</span></a></p>
   </div>
 </section>
+${sameDayNoteSection()}
 ${ctaStrip(clinic, { title: '궁금한 점부터 이야기해 주세요.', sub: '불편한 곳이 있거나 치료 선택이 고민된다면, 진료 시 궁금한 점을 말씀해 주세요. 현재 상태를 확인하고 가능한 치료 방향을 설명합니다.' })}`
   return c.html(Layout(c, { title: `${clinic.name}의 특별함 — 원장이 직접 상담하고 설명합니다`, description: '서울도담치과는 원장이 직접 상담하고 설명합니다. 자연치아를 보존할 수 있는지 먼저 살펴보고, 치료를 이해하고 선택할 수 있도록 설명합니다.', path: '/special', bodyClass: 'special-page', image: '/static/img/suwon-dodam-dental-treatment-explanation-v2.webp', imageAlt: '진료실에서 환자에게 설명하는 한휘림 원장', crumbs: crumbsList }, body))
 }

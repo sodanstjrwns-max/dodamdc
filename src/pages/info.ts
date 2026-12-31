@@ -14,6 +14,8 @@ import { upcomingSpecialDays, specialDaysText, dayOf } from '../lib/clinic-statu
 import { pageHero, faqList, ctaStrip, reviewLine, substituteWednesdayNotice, naverBookingLink } from '../lib/ui'
 import { hubA } from '../lib/hub-link'
 import { doctors } from '../data/doctors'
+import { sameDayNote } from '../lib/same-day'
+import { SAME_DAY_TREATMENTS, sameDayFaq } from '../data/same-day'
 
 // ── 통합 FAQ ─────────────────────────────────────────────
 export const generalFaqsFor = (clinic: Clinic) => [
@@ -23,6 +25,7 @@ export const generalFaqsFor = (clinic: Clinic) => [
   { q: '주차는 가능한가요?', a: '건물 사정상 주차가 어렵습니다. 인근 공영주차장 또는 대중교통(1호선 화서역 도보 약 10분, 블루밍푸른숲아파트 정류장 하차) 이용을 권장드립니다.' },
   { q: '첫 방문 때 무엇을 준비해야 하나요?', a: '신분증(건강보험 확인용)을 가져오세요. 복용 중인 약이 있으면 약 이름을 메모해 오시고, 다른 병원 방사선 사진이 있으면 함께 보여주시면 진단에 도움이 됩니다.' },
   { q: '비급여 진료비는 어디서 확인하나요?', a: '홈페이지 비급여 진료비 페이지와 원내 게시물에 고지되어 있습니다. 치료 전 상담에서 예상 비용을 먼저 안내드리고, 고지된 금액대로 동일하게 적용합니다.' },
+  sameDayFaq,
   { q: '교정이나 수면진료도 하나요?', a: '치아교정, 수면(진정) 진료, 보톡스는 시행하지 않습니다. 필요하신 경우 적절한 의료기관을 안내드립니다.' },
   { q: '어린이도 진료받을 수 있나요?', a: '가능합니다. 큐레이 형광 촬영으로 아이가 무서워하지 않게 충치를 확인하고, 실란트·불소도포·레진 등 예방과 치료를 합니다. 협조가 어려운 경우 무리하게 진행하지 않습니다.' },
   { q: '치료 후 문제가 생기면 어떻게 하나요?', a: `전화(${clinic.phone})로 먼저 연락 주세요. 치료한 원장이 직접 상태를 확인하고 필요한 처치를 안내드립니다.` },
@@ -31,7 +34,7 @@ export const generalFaqsFor = (clinic: Clinic) => [
 export function faqPage(c: Context<Env>) {
   const clinic = c.get('clinic') as any
   const generalFaqs = generalFaqsFor(clinic)
-  const groups = [{ key: 'general', name: '병원 이용 안내', faqs: generalFaqs }, ...treatments.map((t) => ({ key: t.slug, name: t.name, faqs: t.faqs }))]
+  const groups = [{ key: 'general', name: '병원 이용 안내', faqs: generalFaqs }, ...treatments.map((t) => ({ key: t.slug, name: t.name, faqs: t.faqs.filter((f) => f !== sameDayFaq) }))] // 당일 질문은 병원 이용 안내에 한 번만
   const all = groups.flatMap((g) => g.faqs)
   const body = html`
 ${pageHero({ eyebrow: '자주 묻는 질문', title: html`궁금한 점,<br>먼저 답해드립니다`, lead: `병원 이용부터 각 진료까지 ${all.length}개의 질문에 한휘림 원장이 직접 답했습니다. 검색하거나 진료별로 골라 보세요.`, crumbs: [{ name: '홈', href: '/' }, { name: 'FAQ', href: '/faq' }] })}
@@ -47,7 +50,7 @@ ${pageHero({ eyebrow: '자주 묻는 질문', title: html`궁금한 점,<br>먼�
   </div>
 </section>
 ${ctaStrip(clinic, { title: '답을 못 찾으셨나요?', sub: `전화 ${clinic.phone} 또는 카카오톡 채널로 물어보세요. 진료 중에는 회신이 늦을 수 있습니다.` })}`
-  return c.html(Layout(c, { title: '자주 묻는 질문 (FAQ)', description: `수원 화서동 서울도담치과의원 자주 묻는 질문(FAQ) ${all.length}문항. 진료시간·주차·비용부터 신경치료·임플란트·잇몸치료·사랑니까지 한휘림 원장이 직접 답합니다.`, path: '/faq', jsonld: [faqLd(generalFaqs, `${c.get('siteUrl')}/faq`)], crumbs: [{ name: '홈', href: '/' }, { name: 'FAQ', href: '/faq' }] }, body))
+  return c.html(Layout(c, { title: '자주 묻는 질문 (FAQ)', description: `수원 화서동 서울도담치과의원 자주 묻는 질문(FAQ) ${all.length}문항. 진료시간·주차·비용, 당일 크라운·당일 인레이부터 신경치료·임플란트·잇몸치료·사랑니까지 한휘림 원장이 직접 답합니다.`, path: '/faq', jsonld: [faqLd(generalFaqs, `${c.get('siteUrl')}/faq`)], crumbs: [{ name: '홈', href: '/' }, { name: 'FAQ', href: '/faq' }] }, body))
 }
 
 // 백과사전은 전용 읽기·탐색 페이지에서 관리합니다.
@@ -159,6 +162,7 @@ ${pageHero({ eyebrow: `${p.areaFull} · ${t.category}`, title: html`${p.areaName
   <article class="tx-body">
     <p class="hint hub-local-line">병원 위치·진료시간·의료진 종합 안내: ${hubA()}</p>
     <section class="summary-box reveal"><h2>${p.areaName} 분들께 먼저 드리는 말씀</h2><ul>${t.summary.slice(0, 3).map((s) => html`<li>${s}</li>`)}</ul></section>
+    ${SAME_DAY_TREATMENTS.includes(t.slug) ? sameDayNote() : ''}
     <div class="prose">
       <section class="reveal"><h2>${p.areaFull}에서 오시는 길</h2><p>${access}</p><p>${clinic.address}. ${clinic.directions.subway}, ${clinic.directions.bus}. ${clinic.directions.parking}</p><p>${hoursNotices(clinic)} <a href="/hours">요일별 진료시간을 확인해 주세요.</a></p></section>
       <section class="reveal"><h2>서울도담치과의 ${t.name}</h2><p class="lead">${t.heroLead}</p>${t.sections.slice(0, 2).map((s) => html`<h3>${s.h}</h3><p>${s.lead}</p><p>${s.body[0]}</p>`)}<p><a href="/treatments/${t.slug}" class="link-arrow">${t.name} 전체 안내 읽기</a></p></section>
@@ -174,7 +178,7 @@ ${pageHero({ eyebrow: `${p.areaFull} · ${t.category}`, title: html`${p.areaName
   </aside>
 </div>
 ${ctaStrip(clinic, { title: `${p.areaName}에서 가까운 ${t.name} 상담` })}`
-  return c.html(Layout(c, { title: `${p.areaName} ${t.name} — ${p.areaFull} 인근 치과`, description: truncate(`${p.areaFull}에서 ${t.name}을 찾으신다면 수원 화서동 서울도담치과. ${t.short} 통합치의학과 전문의 진료, 화요일 야간진료. ${clinic.phone}`), path: `/area/${p.slug}`, image: t.heroImage, ogImage: ogImageFor(t.heroImage), imageAlt: `${p.areaName} ${t.name} 안내 사진`, jsonld: [], crumbs: [{ name: '홈', href: '/' }, { name: t.name, href: `/treatments/${t.slug}` }, { name: p.areaName, href: `/area/${p.slug}` }] }, body))
+  return c.html(Layout(c, { title: `${p.areaName} ${t.name}${t.slug === 'prosthodontics' ? ' · 당일 크라운' : t.slug === 'restorative' ? ' · 당일 인레이' : ''} — ${p.areaFull} 인근 치과`, description: truncate(`${p.areaFull}에서 ${t.name}을 찾으신다면 수원 화서동 서울도담치과. ${t.short} ${t.slug === 'prosthodontics' ? '당일 크라운(세렉 CEREC 프라임밀) 안내. ' : t.slug === 'restorative' ? '당일 인레이(세렉 CEREC 프라임밀) 안내. ' : ''}통합치의학과 전문의 진료, 화요일 야간진료. ${clinic.phone}`), path: `/area/${p.slug}`, image: t.heroImage, ogImage: ogImageFor(t.heroImage), imageAlt: `${p.areaName} ${t.name} 안내 사진`, jsonld: [], crumbs: [{ name: '홈', href: '/' }, { name: t.name, href: `/treatments/${t.slug}` }, { name: p.areaName, href: `/area/${p.slug}` }] }, body))
 }
 
 export function areaIndex(c: Context<Env>) {
@@ -235,6 +239,7 @@ ${pageHero({ eyebrow: `${clinic.region} · 1호선 화서역 인근`, title: '�
       <section class="reveal in" id="treatments"><h2>화서역 근처에서 어떤 치과 진료를 받을 수 있나요?</h2>
         <p>자연치아를 오래 쓰도록 돕는 진료를 중심으로, 충치·잇몸·사랑니·보철·어린이 진료까지 동네 치과에서 필요한 진료를 함께 봅니다.</p>
         <ul class="hub-treatments">${treatments.map((t) => html`<li><a href="/treatments/${t.slug}"><strong>${t.name}</strong></a> — ${t.short}</li>`)}</ul>
+        ${sameDayNote({ level: 3 })}
         <p>진단에는 Vatech Green16 저선량 CT와 큐레이(Q-ray) 검사를 활용하고, 사용한 기구는 Class B 멸균기로 소독한 뒤 하나씩 밀봉해 보관합니다. 치아교정, 수면(진정) 진료, 보톡스·필러는 시행하지 않습니다.</p>
         <p><a href="/floor-guide" class="link-arrow">진료실·장비·감염관리 보기</a> <a href="/pricing" class="link-arrow">비급여 진료비</a></p>
       </section>
@@ -262,7 +267,7 @@ ${pageHero({ eyebrow: `${clinic.region} · 1호선 화서역 인근`, title: '�
 ${ctaStrip(clinic, { title: '화서역에서 가까운 치과 상담', sub: '불편한 곳을 말씀해 주시면 검사 후 현재 상태와 선택지를 설명드립니다.' })}`
   return c.html(Layout(c, {
     title: `화서역 치과 · 화서동 치과 | ${clinic.name}`,
-    description: truncate(`화서역 치과를 찾으신다면 ${clinic.shortName}. ${clinic.directions.subway}, ${clinic.addressShort}(화서동). ${dr.specialty} ${dr.name} 원장 진료, ${lateText}. 위치·진료시간·주차·진료 항목 안내. ${clinic.phone}`),
+    description: truncate(`화서역 치과를 찾으신다면 ${clinic.shortName}. ${clinic.directions.subway}, ${clinic.addressShort}(화서동). ${dr.specialty} ${dr.name} 원장 진료, ${lateText}. 당일 크라운·당일 인레이(세렉 CEREC) 안내. ${clinic.phone}`),
     path, crumbs, aboutId: '/#clinic', speakable: ['h1', '#quick-answer'],
     spatialCoverage: [
       { '@type': 'Place', name: '수원 화서역(수도권 전철 1호선)' },

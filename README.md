@@ -1,5 +1,13 @@
 # 서울도담치과의원 홈페이지 (webapp)
 
+## 당일 크라운·인레이 안내 (2026-12-31, 한휘림 원장 카톡 요청)
+- 문구는 `src/data/same-day.ts` 한 곳(외국어는 `src/i18n/same-day.ts`), 화면 조각은 `src/lib/same-day.ts`. 페이지·스키마·llms·AI 상담이 모두 여기서 읽는다.
+- 위치: 홈·/en·/ja·/zh 첫 화면 배너, /treatments/prosthodontics#same-day 상세 구역, /mission·/special·/doctors·원장 상세·/treatments·/first-visit·충치·생활치수치료·화서역 치과·지역별 크라운·충치·생활치수치료, /floor-guide 「제작」 장비 2종(제조사 제공 이미지).
+- 원장 지시: 당일 안내에 가격·소요 시간을 넣지 않고, 브릿지·틀니·임플란트에는 당일 안내를 넣지 않는다. 기공소 제작 안내는 그대로 두고 함께 적는다.
+- FAQ 레진·인레이 금액을 운영 비급여표(/pricing)와 같게 고침(`others-2.ts`).
+- 관리자 「대표 공지 (홈 상단 노출)」를 켠 공지는 홈 맨 위 띠로 보인다(전에는 홈 맨 아래에만 보였음). 켜지 않으면 띠가 없다.
+- 시험 참고: node 로 앱을 묶는 시험(seo·journey·security·cms·hours-meta·encyclopedia)은 빌드 값 `__EXPERIENCE_V__` 를 넣지 않으면 500 이 난다. 이 값을 채워도 seo·journey·security·cms 는 이번 수정 전(e0622d0)에도 실패하던 항목이 있다.
+
 ## 영어·일본어·중국어(간체) 페이지 (2026-12-02, 한휘림 원장 요청)
 - 주소: 같은 도메인의 하위 경로 `/en`, `/ja`, `/zh` (별도 도메인 아님). 언어마다 홈 · 원장(`/doctors/han-hwirim`) · 진료 안내(`/treatments`, 상세 3개 `vpt-crown`·`periodontal`·`implant`) · 오시는 길과 진료시간(`/directions`) · 첫 방문 안내(`/first-visit`, 해외에서 오시는 분용) = 언어당 8쪽, 모두 24쪽. 나머지 9개 진료는 목록에 번역 이름·한 줄 소개와 한국어 페이지 링크만 둔다.
 - 코드: `src/i18n/` — `locales.ts`(언어·경로 대응·hreflang·언어 전환), `en.ts`·`ja.ts`·`zh.ts`(문장 사전), `layout.ts`(외국어 공통 머리글·바닥글), `pages.ts`(페이지), `routes.ts`. 전용 스타일 `public/static/intl.css`·`intl.js`(?v= 는 내용 해시, vite define `__INTL_V__`). 언어 전환 공통 스타일은 `kinetic.css` 끝.

@@ -207,7 +207,7 @@ export const en: Dict = {
           { title: 'Removing decay and cleaning the pulp', desc: 'Only the infected surface of the pulp is removed, as little as possible, and bleeding control is checked.' },
           { title: 'MTA placement', desc: 'The pulp is covered and sealed with One-Fil Putty MTA.' },
           { title: 'Resin core & temporary crown', desc: 'Resin is placed over the MTA and a temporary crown protects the tooth.' },
-          { title: 'Crown', desc: 'Once symptoms are stable, a zirconia crown is placed.' },
+          { title: 'Crown', desc: 'Once symptoms are stable, a zirconia crown is placed. On the day of crown treatment, same-day fabrication may be possible.' },
           { title: 'Regular follow-up', desc: 'Check-ups every three months; Q-ray every six months for adults and every three months for children.' },
         ],
         compare: {

@@ -1,3 +1,5 @@
+import { sameDayPlain } from './lib/same-day'
+import { SAME_DAY_PATH, SAME_DAY_TREATMENTS } from './data/same-day'
 import { hoursNotices } from './lib/clinic-hours'
 import { INDEXNOW_KEY } from './lib/indexnow'
 import { upcomingSpecialDays, specialDaysText } from './lib/clinic-status'
@@ -39,7 +41,7 @@ import { doctors, getDoctor } from './data/doctors'
 import { columnDoctor, CLINIC_GENERAL_INFO_NOTE } from './lib/authorship'
 import { terms, getTerm, termAliases } from './data/encyclopedia'
 import { termUpdated } from './pages/encyclopedia'
-import { PAGE_LASTMOD, DOCTOR_LASTMOD, TREATMENT_LASTMOD, AREA_LASTMOD } from './data/lastmod'
+import { PAGE_LASTMOD, DOCTOR_LASTMOD, TREATMENT_LASTMOD, AREA_LASTMOD, AREA_SAME_DAY_LASTMOD } from './data/lastmod'
 import { areaPages, getAreaPage } from './data/areas'
 
 const app = new Hono<Env>()
@@ -194,7 +196,7 @@ app.get('/sitemap.xml', async (c) => {
   add('/area/hwaseo-station', '0.9', 'monthly', PAGE_LASTMOD['/area/hwaseo-station'])
   for (const a of areaPages) {
     const hero = a.areaSlug === 'hwaseo-station' ? treatments.find((t) => t.slug === a.treatmentSlug)?.heroImage : undefined
-    add(`/area/${a.slug}`, '0.6', 'monthly', AREA_LASTMOD, hero ? { src: hero, title: `${a.areaName} ${a.treatmentName} — ${clinicName}` } : undefined)
+    add(`/area/${a.slug}`, '0.6', 'monthly', SAME_DAY_TREATMENTS.includes(a.treatmentSlug) ? AREA_SAME_DAY_LASTMOD : AREA_LASTMOD, hero ? { src: hero, title: `${a.areaName} ${a.treatmentName} — ${clinicName}` } : undefined)
   }
   add('/encyclopedia', '0.8', 'weekly', terms.map(t => termUpdated(t.slug)).sort().at(-1))
   for (const t of terms) add(`/encyclopedia/${t.slug}`, '0.4', 'monthly', termUpdated(t.slug))
@@ -332,6 +334,9 @@ ${await llmsFactBlock(c)}
 - 보존이 어려운 경우 임플란트를 검토합니다. 모든 치아에 같은 치료가 가능한 것은 아닙니다.
 - 치아교정·수면(진정) 진료·보톡스·필러는 시행하지 않습니다.
 
+## 당일 크라운·인레이 (${site}${SAME_DAY_PATH})
+${sameDayPlain()}
+
 ## 공식 안내와 근거 페이지
 - [진료 철학](${site}/mission): ${clinic.slogan}
 - [${doctors[0].name} 대표원장](${site}/doctors/${doctors[0].slug}): 자격·경력·진료 철학
@@ -413,6 +418,9 @@ ${await llmsFactBlock(c)}
 
 ## 병원 이용 자주 묻는 질문
 ${generalFaqsFor(clinic).map((f) => `Q. ${f.q}\nA. ${f.a}`).join('\n\n')}
+
+# 당일 크라운·인레이 (${site}${SAME_DAY_PATH})
+${sameDayPlain()}
 
 # 진료별 안내
 

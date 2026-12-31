@@ -1,5 +1,8 @@
 // 외국어판 페이지 — 홈·원장·진료 안내(핵심 3개 상세)·오시는 길과 진료시간·첫 방문 안내.
 // 병원 이름·주소·전화·진료시간·채널 주소는 관리자 설정(clinic)에서 가져오고, 문장은 언어별 사전(en/ja/zh.ts)에서 가져온다.
+import { sameDayBanner, sameDayServiceLd } from '../lib/same-day'
+import { cerecEquipment } from '../data/same-day'
+import { SAME_DAY_INTL } from './same-day'
 import { html, raw } from 'hono/html'
 import type { Context } from 'hono'
 import type { Env } from '../lib/types'
@@ -32,7 +35,8 @@ function intlDentistLd(clinic: Clinic, siteUrl: string, lang: IntlLang) {
   const base = dentistLd(clinic, siteUrl) as Record<string, unknown>
   const name = d.name(clinic)
   const { slogan: _slogan, ...rest } = base
-  return { ...rest, name, alternateName: [...new Set([clinic.name, clinic.nameEn].filter((n) => n && n !== name))], address: intlPostalAddress(clinic), areaServed: [{ '@type': 'City', name: CITY[lang] }] }
+  const sd = SAME_DAY_INTL[lang]
+  return { ...rest, availableService: [sameDayServiceLd(siteUrl, { name: sd.title, description: sd.text, howPerformed: sd.steps.join(' → '), url: intlHref(lang, '/treatments') + '#same-day' })], name, alternateName: [...new Set([clinic.name, clinic.nameEn].filter((n) => n && n !== name))], address: intlPostalAddress(clinic), areaServed: [{ '@type': 'City', name: CITY[lang] }] }
 }
 function webPageLd(siteUrl: string, lang: IntlLang, path: string, o: { title: string; description: string; type?: string; mainEntity?: string; about?: string; image?: string }) {
   return {
@@ -52,10 +56,11 @@ const faqLdIntl = (faqs: { q: string; a: string }[], lang: IntlLang, url: string
 const CRUMB_LABEL: Record<IntlLang, string> = { en: 'Breadcrumb', ja: '現在位置', zh: '当前位置' }
 const crumbsNav = (d: Dict, items: [string, string][]) => html`<nav class="crumbs" aria-label="${CRUMB_LABEL[d.lang]}"><ol>${items.map(([name, href], i) => (i === items.length - 1 ? html`<li aria-current="page">${name}</li>` : html`<li><a href="${href}">${name}</a></li>`))}</ol></nav>`
 
-function hero(o: { crumbs?: unknown; eyebrow: string; title: unknown; lead?: unknown; actions?: unknown; image?: string; imageAlt?: string; imgW?: number; imgH?: number }) {
+function hero(o: { top?: unknown; crumbs?: unknown; eyebrow: string; title: unknown; lead?: unknown; actions?: unknown; image?: string; imageAlt?: string; imgW?: number; imgH?: number }) {
   return html`<section class="page-hero intl-hero ${o.image ? 'has-img' : ''}">
   <div class="container page-hero-grid">
     <div class="page-hero-text">
+      ${o.top || ''}
       ${o.crumbs || ''}
       <p class="eyebrow">${o.eyebrow}</p>
       <h1 class="h1">${o.title}</h1>
@@ -66,6 +71,17 @@ function hero(o: { crumbs?: unknown; eyebrow: string; title: unknown; lead?: unk
   </div>
 </section>`
 }
+
+// ── 당일 크라운·인레이 ──
+const sameDayHref = (lang: IntlLang) => intlHref(lang, '/treatments') + '#same-day'
+const intlSameDayNote = (lang: IntlLang) => { const s = SAME_DAY_INTL[lang]; return html`<section class="section-sm same-day-section"><div class="container"><aside class="same-day-note" aria-label="${s.title}"><h2>${s.title}</h2><p>${s.text}</p><p class="same-day-links"><a class="intl-link" href="${sameDayHref(lang)}">${s.more} ${arrow}</a></p></aside></div></section>` }
+const intlSameDayDetail = (lang: IntlLang) => { const s = SAME_DAY_INTL[lang]; return html`<section class="section" id="same-day"><div class="container intl-narrow"><div class="same-day-detail">
+  <h2 class="h2">${s.how}</h2><p class="lead">${s.text}</p>
+  <h3>${s.inHouse}</h3><ol class="same-day-steps">${s.steps.map((x, i) => html`<li><span aria-hidden="true">${i + 1}</span><div><strong>${x}</strong></div></li>`)}</ol>
+  <h3>${s.lab}</h3><p>${s.labText}</p>
+  <h3>${s.why}</h3><ul class="same-day-reasons">${s.reasons.map((x) => html`<li><p>${x}</p></li>`)}</ul>
+  <h3>${s.equipment}</h3><div class="same-day-photos">${s.devices.map(([name, text], i) => { const src = `/static/img/${cerecEquipment[i].img}.webp`; return html`<figure><img src="${src}" alt="${name}" ${imageAttrs(src, '(max-width: 760px) calc(100vw - 44px), 400px', 1200, 900)} loading="lazy" decoding="async"><figcaption><strong>${name}</strong>${text}<small>${s.credit}</small></figcaption></figure>` })}</div>
+</div></div></section>` }
 
 function noteFor(d: Dict, h: Clinic['hours'][number]) {
   if (h.note) return h.note in d.hours.notes ? d.hours.notes[h.note] : ko(h.note)
@@ -114,6 +130,7 @@ export function intlHome(c: Context<Env>, lang: IntlLang) {
   const others = treatments.filter((t) => !(INTL_TREATMENTS as readonly string[]).includes(t.slug))
   const body = html`
 ${hero({
+  top: sameDayBanner({ href: sameDayHref(lang), title: SAME_DAY_INTL[lang].title, text: SAME_DAY_INTL[lang].bannerText, alt: SAME_DAY_INTL[lang].imageAlt }),
   eyebrow: h.eyebrow, title: d.name(clinic),
   lead: html`${h.lead}<span class="intl-hero-sub">${h.sub}</span>`,
   actions: html`<a href="tel:${clinic.phoneTel}" class="btn btn-primary">${d.ui.call} ${clinic.phone}</a><a href="${intlHref(lang, '/directions')}" class="btn btn-outline">${d.ui.directions}</a>`,
@@ -153,6 +170,7 @@ ${hero({
   <a class="intl-link" href="${intlHref(lang, '/treatments')}">${d.ui.seeAll} ${arrow}</a></div>
 </div></section>
 
+${intlSameDayNote(lang)}
 <section class="section section-bg" id="basics"><div class="container">
   <div class="section-head"><p class="eyebrow">${h.basics.eyebrow}</p><h2 class="h2">${h.basics.title}</h2></div>
   <ol class="intl-principles intl-basics">${h.basics.items.map((p, i) => html`<li><span>0${i + 1}</span><h3>${p.title}</h3><p>${p.text}</p></li>`)}</ol>
@@ -220,7 +238,8 @@ ${hero({
 <section class="section section-bg"><div class="container">
   <div class="section-head"><h2 class="h2">${p.treatmentsLink}</h2></div>
   ${coreCards(d, lang)}
-</div></section>`
+</div></section>
+${intlSameDayNote(lang)}`
   const title = p.metaTitle
   const person = {
     '@context': 'https://schema.org', '@type': 'Person', '@id': absUrl(siteUrl, `/doctors/${dr.slug}#person`),
@@ -252,6 +271,7 @@ ${hero({ crumbs: crumbsNav(d, crumbs), eyebrow: t.eyebrow, title: t.title, lead:
   <div class="section-head"><h2 class="h2">${t.coreTitle}</h2></div>
   ${coreCards(d, lang)}
 </div></section>
+${intlSameDayDetail(lang)}
 <section class="section section-bg"><div class="container">
   <div class="section-head"><h2 class="h2">${t.otherTitle}</h2><p>${t.otherLead}</p></div>
   <ul class="intl-tx-list">${others.map((x) => html`<li><div><h3>${t.names[x.slug] || x.nameEn}</h3><p>${t.shorts[x.slug] || ''}</p></div><a href="/treatments/${x.slug}" hreflang="ko" class="intl-ko-link">${d.ui.koreanPage} ${ext}</a></li>`)}</ul>
@@ -262,8 +282,8 @@ ${hero({ crumbs: crumbsNav(d, crumbs), eyebrow: t.eyebrow, title: t.title, lead:
 </div></section>`
   const list = { '@context': 'https://schema.org', '@type': 'ItemList', '@id': absUrl(siteUrl, path + '#itemlist'), itemListElement: treatments.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: t.names[x.slug] || x.nameEn, url: absUrl(siteUrl, (INTL_TREATMENTS as readonly string[]).includes(x.slug) ? intlHref(lang, `/treatments/${x.slug}`) : `/treatments/${x.slug}`) })) }
   return c.html(IntlLayout(c, lang, {
-    koPath: '/treatments', title: t.metaTitle, description: t.description,
-    jsonld: [webPageLd(siteUrl, lang, path, { title: t.metaTitle, description: t.description, type: 'CollectionPage' }), list, intlDentistLd(clinic, siteUrl, lang), crumbLd(siteUrl, path, crumbs)],
+    koPath: '/treatments', title: t.metaTitle, description: t.description + SAME_DAY_INTL[lang].meta,
+    jsonld: [webPageLd(siteUrl, lang, path, { title: t.metaTitle, description: t.description + SAME_DAY_INTL[lang].meta, type: 'CollectionPage' }), list, intlDentistLd(clinic, siteUrl, lang), crumbLd(siteUrl, path, crumbs)],
   }, body))
 }
 
@@ -293,6 +313,7 @@ ${hero({
   <div class="prose">
     ${tx.sections.map((s, i) => html`<section id="section-${i + 1}"><h2>${s.h}</h2><p class="lead">${s.lead}</p>${(s.p || []).map((x) => html`<p>${x}</p>`)}${s.list ? html`<ul>${s.list.map((x) => html`<li>${x}</li>`)}</ul>` : ''}</section>`)}
   </div>
+  ${slug === 'vpt-crown' ? intlSameDayNote(lang) : ''}
   <section id="steps"><h2 class="h3">${L.steps}</h2><ol class="steps">${tx.steps.map((s, i) => html`<li class="step"><span class="step-num">${i + 1}</span><div><h3>${s.title}</h3><p>${s.desc}</p></div></li>`)}</ol></section>
   ${tx.compare ? html`<section id="compare"><h2 class="h3">${tx.compare.caption}</h2><p class="hint">${L.compareHint}</p>
     <div class="table-wrap" role="region" aria-label="${tx.compare.caption}" tabindex="0"><table class="compare-table"><caption class="sr-only">${tx.compare.caption}</caption><thead><tr>${tx.compare.head.map((h) => html`<th scope="col">${h}</th>`)}</tr></thead><tbody>${tx.compare.rows.map((r) => html`<tr>${r.map((cell, j) => (j === 0 ? html`<th scope="row">${cell}</th>` : html`<td>${cell}</td>`))}</tr>`)}</tbody></table></div>
@@ -361,6 +382,7 @@ ${hero({ crumbs: crumbsNav(d, crumbs), eyebrow: p.eyebrow, title: p.title, lead:
 // ── 첫 방문 안내(해외에서 오시는 분) ──────────────────────
 export function intlFirstVisit(c: Context<Env>, lang: IntlLang) {
   const d = DICTS[lang], p = d.firstVisit
+  const visitFaqs = [...p.faqs, SAME_DAY_INTL[lang].faq]
   const clinic = c.get('clinic') as Clinic
   const siteUrl = c.get('siteUrl')
   const path = intlHref(lang, '/first-visit')
@@ -383,16 +405,17 @@ ${hero({ crumbs: crumbsNav(d, crumbs), eyebrow: p.eyebrow, title: p.title, lead:
   <ol class="steps">${p.steps.map((s, i) => html`<li class="step"><span class="step-num">${i + 1}</span><div><h3>${s.title}</h3><p>${s.text}</p></div></li>`)}</ol>
   <aside class="consultation-guide intl-anxiety" id="anxiety"><h2 class="h3">${p.anxietyTitle}</h2><p>${p.anxiety}</p><p><strong>${p.noSedation}</strong></p></aside>
 </div></section>
+${intlSameDayNote(lang)}
 <section class="section section-bg"><div class="container intl-grid-2">
   <div class="summary-box"><h2 class="h3">${p.feesTitle}</h2><p>${p.fees}</p><p><a class="intl-link" href="/pricing" hreflang="ko">${d.treatments.feesLink} ${ext}</a></p></div>
   <div class="summary-box"><h2 class="h3">${p.notOfferedTitle}</h2><p>${p.notOffered}</p></div>
   <div class="summary-box"><h2 class="h3">${p.healthTitle}</h2><p>${p.health}</p></div>
   <div class="summary-box"><h2 class="h3">${p.afterTitle}</h2><p>${p.after(clinic.phone)}</p></div>
 </div></section>
-<section class="section" id="faq"><div class="container intl-narrow"><h2 class="h2">${p.faqTitle}</h2>${faqList(p.faqs)}</div></section>`
+<section class="section" id="faq"><div class="container intl-narrow"><h2 class="h2">${p.faqTitle}</h2>${faqList(visitFaqs)}</div></section>`
   const url = absUrl(siteUrl, path)
   return c.html(IntlLayout(c, lang, {
     koPath: '/first-visit', title: p.metaTitle, description: p.description,
-    jsonld: [webPageLd(siteUrl, lang, path, { title: p.metaTitle, description: p.description }), faqLdIntl(p.faqs, lang, url), intlDentistLd(clinic, siteUrl, lang), crumbLd(siteUrl, path, crumbs)],
+    jsonld: [webPageLd(siteUrl, lang, path, { title: p.metaTitle, description: p.description }), faqLdIntl(visitFaqs, lang, url), intlDentistLd(clinic, siteUrl, lang), crumbLd(siteUrl, path, crumbs)],
   }, body))
 }

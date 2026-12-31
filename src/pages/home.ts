@@ -9,10 +9,12 @@ import { doctors } from '../data/doctors'
 import { faqList, imageAttrs, naverBookingLink, substituteWednesdayNotice } from '../lib/ui'
 import { fmtDate } from '../lib/util'
 import { patientSituations } from './journey'
+import { sameDayBanner } from '../lib/same-day'
+import { SAME_DAY_PATH } from '../data/same-day'
 import { HWASEO_CORE_CARDS, areaCardGrid, areaCardItemListLd } from '../lib/area-cards'
 
 type Post = { slug: string; title: string; excerpt: string; thumbnail: string | null; published_at: string }
-type Notice = { id: number; title: string; created_at: string }
+type Notice = { id: number; title: string; created_at: string; pinned: number }
 const orbitMark = html`<svg class="orbit-mark" viewBox="0 0 56 40" fill="none" aria-hidden="true"><ellipse cx="28" cy="20" rx="25" ry="11" transform="rotate(-28 28 20)"/><ellipse cx="28" cy="20" rx="25" ry="11" transform="rotate(28 28 20)"/><circle cx="48" cy="9" r="3"/></svg>`
 const arrow = html`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>`
 
@@ -24,7 +26,7 @@ export async function homePage(c: Context<Env>) {
   let posts: Post[] = [], notice: Notice | null = null
   try {
     posts = (await c.env.DB.prepare('SELECT slug, title, excerpt, thumbnail, published_at FROM columns WHERE published=1 ORDER BY published_at DESC LIMIT 3').all<Post>()).results || []
-    notice = await c.env.DB.prepare('SELECT id, title, created_at FROM notices WHERE published=1 ORDER BY pinned DESC, created_at DESC LIMIT 1').first<Notice>()
+    notice = await c.env.DB.prepare('SELECT id, title, created_at, pinned FROM notices WHERE published=1 ORDER BY pinned DESC, created_at DESC LIMIT 1').first<Notice>()
   } catch { /* Preview also works before database migrations. */ }
   const care = [
     { en: 'PRESERVE', title: html`살릴 수 있다면,<br>한 번 더 살펴봅니다.`, text: '신경치료를 결정하기 전에, 치아 속 살아 있는 신경을 보존할 수 있는지 먼저 확인합니다.', image: 'dodam-mta-v2', caption: '자연치아 보존을 위한 One-Fil Putty MTA', chips: ['MTA 생활치수치료', '러버댐 격리', '큐레이 진단'] },
@@ -37,11 +39,15 @@ export async function homePage(c: Context<Env>) {
     { q: '치과 치료가 무서워요. 미리 말씀드려도 될까요?', a: '물론입니다. 불안한 부분을 먼저 말씀해 주세요. 치료 과정을 충분히 설명하고 마취크림, 마취액 워머, 전동 마취기 등을 상황에 맞게 사용합니다. 통증의 정도는 개인마다 다를 수 있습니다.' },
     { q: '퇴근 후에도 진료받을 수 있나요?', a: '화요일은 오후 2시부터 오후 8시 30분까지 진료합니다. 공휴일이나 임시 휴진 여부는 공지사항 또는 전화로 확인해 주세요.' },
   ]
+  // 관리자 '대표 공지 (홈 상단 노출)'를 켠 공지는 이름대로 맨 위에 보인다(2026-12-31). 켜지 않은 최신 공지는 전처럼 아래에만.
+  const topNotice = notice?.pinned ? notice : null
   const body = html`
+${topNotice ? html`<a href="/notice/${topNotice.id}" class="home-top-notice"><span>공지</span><strong>${topNotice.title}</strong><i aria-hidden="true">→</i></a>` : ''}
 <section class="kinetic-hero" id="hero-section" aria-labelledby="hero-title">
   <div class="hero-grid-lines" aria-hidden="true"></div>
   <div class="kinetic-hero-top"><span><i class="live-dot"></i> 자연치아를 지키는 <a href="/area/hwaseo-station" class="hero-area-link">화서역 치과</a>, ${clinic.name}</span><span>SUWON, HWASEO <i>© DODAM</i></span></div>
   <div class="kinetic-hero-layout">
+    ${sameDayBanner({ href: SAME_DAY_PATH, title: '당일 크라운·인레이', text: 'CEREC 프라임밀로 원내에서 제작합니다', alt: 'CEREC Primemill(프라임밀) 밀링 장비', className: 'same-day-banner-hero' })}
     <div class="kinetic-hero-copy">
       <p class="hero-direct-consult"><strong>원장이 직접 상담하고 설명합니다.</strong><span>내 치아의 상태부터 치료 계획까지, 이해할 수 있도록 설명합니다.</span></p>
       <p class="kinetic-eyebrow"><span>KEEP YOUR OWN.</span> MAKE IT LAST.</p>
@@ -140,7 +146,7 @@ ${patientSituations(true)}
 </div></section>`
   return c.html(Layout(c, {
     title: `화서역 치과 | ${clinic.name} — 수원 화서동 · 내 치아를 위한 조금 다른 생각, 도담`,
-    description: `수원 화서동 서울도담치과. 통합치의학과 전문의 한휘림 대표원장이 충분히 설명하고 필요한 만큼 치료합니다. MTA 생활치수치료·잇몸치료·임플란트. 화요일 야간진료 20:30. ${clinic.phone}`,
+    description: `수원 화서동 서울도담치과. 통합치의학과 전문의 한휘림 대표원장이 충분히 설명하고 필요한 만큼 치료합니다. MTA 생활치수치료·잇몸치료·임플란트, 당일 크라운·당일 인레이(세렉 CEREC 프라임밀). 화요일 야간진료 20:30. ${clinic.phone}`,
     path: '/', bodyClass: 'home-page kinetic-home', image: OG_IMAGE, imageAlt: `${clinic.name} 로고와 ${dr.name} ${dr.title} 사진`,
     speakable: ['#hero-title', '.hero-slogan'],
     jsonld: [faqLd(faqs), areaCardItemListLd(HWASEO_CORE_CARDS, siteUrl, '/#hwaseo-care', '화서역 진료 안내')],

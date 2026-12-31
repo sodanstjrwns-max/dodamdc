@@ -12,6 +12,8 @@ import { hubA } from '../lib/hub-link'
 import { esc, fmtDate } from '../lib/util'
 
 import { consultationGuide, patientSituations } from './journey'
+import { sameDayDetail, sameDayNote, sameDayNoteSection } from '../lib/same-day'
+import { SAME_DAY_TREATMENTS } from '../data/same-day'
 
 const sid = (i: number) => `sec-${i + 1}`
 
@@ -52,6 +54,7 @@ ${pageHero({
     </div>
   </div>
 </section>
+${sameDayNoteSection()}
 <section class="section section-bg">
   <div class="container">
     <div class="section-head reveal"><p class="eyebrow">진료 과목</p><h2 class="h2">작은 불편도 놓치지 않도록.</h2></div>
@@ -68,7 +71,7 @@ ${patientSituations()}
 ${ctaStrip(clinic)}`
   return c.html(Layout(c, {
     title: '진료 안내 — 신경 보존·잇몸·임플란트 등 12개 진료 (수원 화서동)',
-    description: `서울도담치과 진료 과목 안내. MTA 생활치수치료, 잇몸치료, 임플란트, 신경치료, 사랑니, 충치치료, 보철, 소아치과, 턱관절, 예방관리. 수원 화서동. ${clinic.phone}`,
+    description: `서울도담치과 진료 과목 안내. MTA 생활치수치료, 잇몸치료, 임플란트, 신경치료, 사랑니, 충치치료, 보철, 소아치과, 턱관절, 예방관리. 세렉(CEREC) 프라임밀을 이용한 당일 크라운·당일 인레이. 수원 화서동. ${clinic.phone}`,
     path: '/treatments',
     crumbs: [{ name: '홈', href: '/' }, { name: '진료 안내', href: '/treatments' }],
   }, body))
@@ -99,7 +102,7 @@ ${pageHero({
   crumbs: [{ name: '홈', href: '/' }, { name: '진료 안내', href: '/treatments' }, { name: t.name, href: `/treatments/${t.slug}` }],
   actions: html`<a href="/reservation?treatment=${t.slug}" class="btn btn-primary">이 진료 예약하기</a><a href="#faq" class="btn btn-outline">자주 묻는 질문</a>`,
 })}
-<nav class="reading-nav" aria-label="진료 안내 빠른 목차"><div class="container"><span>${t.name}</span><a href="#summary">핵심 요약</a>${t.core ? html`<a href="#consultation-guide">상담 전 확인</a>` : ''}${t.steps ? html`<a href="#steps">치료 과정</a>` : ''}<a href="#side-effects">주의사항</a><a href="#faq">자주 묻는 질문</a><a class="reading-reserve" href="/reservation?treatment=${t.slug}">예약하기 ↗</a></div></nav>
+<nav class="reading-nav" aria-label="진료 안내 빠른 목차"><div class="container"><span>${t.name}</span><a href="#summary">핵심 요약</a>${t.slug === 'prosthodontics' ? html`<a href="#same-day">당일 크라운·인레이</a>` : ''}${t.core ? html`<a href="#consultation-guide">상담 전 확인</a>` : ''}${t.steps ? html`<a href="#steps">치료 과정</a>` : ''}<a href="#side-effects">주의사항</a><a href="#faq">자주 묻는 질문</a><a class="reading-reserve" href="/reservation?treatment=${t.slug}">예약하기 ↗</a></div></nav>
 <div class="container tx-layout">
   <article class="tx-body">
     <section class="summary-box reveal" id="summary" aria-labelledby="summary-h">
@@ -108,6 +111,7 @@ ${pageHero({
       <ul>${t.summary.map((s) => html`<li>${s}</li>`)}</ul>
     </section>
 
+    ${t.slug === 'prosthodontics' ? sameDayDetail() : SAME_DAY_TREATMENTS.includes(t.slug) ? sameDayNote() : ''}
     ${consultationGuide(t.slug)}
     <div class="prose">
     ${t.sections.map((s, i) => html`<section id="${sid(i)}" class="reveal">
@@ -162,6 +166,7 @@ ${pageHero({
     <nav class="side-card toc" aria-label="이 페이지 목차">
       <p class="side-title">목차</p>
       <a href="#summary">결론 요약</a>
+      ${t.slug === 'prosthodontics' ? html`<a href="#same-day">당일 크라운·인레이는 어떻게 진행하나요?</a>` : ''}
       ${t.core ? html`<a href="#consultation-guide">상담 전 확인할 질문</a>` : ''}
       <a href="/first-visit">첫 방문 안내</a>
       ${t.sections.map((s, i) => html`<a href="#${sid(i)}">${s.h}</a>`)}
@@ -190,7 +195,7 @@ ${pageHero({
 ${ctaStrip(clinic, { title: `${t.name}, 필요한지부터 함께 확인해 드립니다` })}`
 
   return c.html(Layout(c, {
-    title: `${t.name} | 과정·주의사항·FAQ — 수원 화서동`,
+    title: t.seoTitle || `${t.name} | 과정·주의사항·FAQ — 수원 화서동`,
     description: t.metaDescription,
     path: `/treatments/${t.slug}`,
     image: t.heroImage, ogImage: ogImageFor(t.heroImage),

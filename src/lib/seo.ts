@@ -2,6 +2,8 @@ import type { Clinic } from '../data/clinic'
 import type { Doctor } from '../data/doctors'
 import type { Treatment, FAQ } from '../data/treatments-types'
 import { upcomingSpecialDays, dayOf } from './clinic-status'
+import { sameDayServiceLd } from './same-day'
+import { SAME_DAY_TREATMENTS, sameDaySteps } from '../data/same-day'
 
 export type Crumb = { name: string; href: string }
 export type PageMeta = {
@@ -157,6 +159,8 @@ export function dentistLd(clinic: Clinic, siteUrl: string) {
     sameAs: urlList(clinic.sameAs),
     areaServed: [{ '@type': 'City', name: `${clinic.city}시` }, { '@type': 'AdministrativeArea', name: `${clinic.city}시 ${clinic.district} ${clinic.dong}` }],
     medicalSpecialty: 'https://schema.org/Dentistry', slogan: clinic.slogan,
+    // 2026-12-30 원장 요청: 원내 당일 크라운·인레이
+    availableService: [sameDayServiceLd(siteUrl)],
     // No invented ratings, price range, acceptance status or founding date.
   }
 }
@@ -211,7 +215,7 @@ export function procedureLd(t: Treatment, clinic: Clinic, siteUrl: string) {
   return {
     '@context': 'https://schema.org', '@type': 'MedicalProcedure', '@id': absUrl(siteUrl, `/treatments/${t.slug}#procedure`),
     name: t.name, alternateName: t.nameEn, url: absUrl(siteUrl, `/treatments/${t.slug}`), description: t.short,
-    bodyLocation: '구강', howPerformed: t.steps?.map(s => s.title).join(' → '),
+    bodyLocation: '구강', howPerformed: (t.steps?.map(s => s.title).join(' → ') || '') + (SAME_DAY_TREATMENTS.includes(t.slug) ? ` / 당일 크라운·인레이(원내 제작이 가능한 경우): ${sameDaySteps.map(s => s.title).join(' → ')}` : ''),
     relevantSpecialty: 'https://schema.org/Dentistry', subjectOf: { '@id': absUrl(siteUrl, `/treatments/${t.slug}#webpage`) },
     // Do not classify mixed/surgical treatment pages as NoninvasiveProcedure.
   }

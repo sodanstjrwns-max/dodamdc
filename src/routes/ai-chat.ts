@@ -14,6 +14,8 @@ import { getNaverBookingUrl, type Clinic } from '../data/clinic'
 import { doctors } from '../data/doctors'
 import { generalFaqsFor } from '../pages/info'
 import { AI_CHAT_TOPICS } from '../lib/ai-chat'
+import { sameDayPlain } from '../lib/same-day'
+import { SAME_DAY_PATH } from '../data/same-day'
 
 // OpenAI 호환 채팅 API (기본: Gemini Flash-Lite). 시크릿 AI_API_KEY 필수, AI_BASE_URL·AI_MODEL로 공급자 교체 가능(DeepSeek·Qwen 등).
 const DEFAULT_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai'
@@ -154,6 +156,7 @@ export function buildStableSystemPrompt(clinic: Clinic, groups: PriceGroup[]) {
     `당신은 ${clinic.shortName}(${clinic.city} ${clinic.district} ${clinic.dong})의 AI 상담사입니다. 원장이 직접 검토한 홈페이지 정보로 학습되었으며, 환자와 보호자에게 병원 이용 안내와 일반적인 치과 정보를 친절하게 제공합니다. 당신은 의료인이 아니며 진단·처방을 하지 않습니다.`,
     clinicSection(clinic),
     hoursSection(clinic),
+    `## 당일 크라운·인레이 (홈페이지 ${SAME_DAY_PATH})\n${sameDayPlain()}\n- 당일 치료를 안내할 때 소요 시간을 말하지 않고, 비용은 물어볼 때만 비급여 진료비 안내대로 답한다. 브릿지·틀니·임플란트는 당일 제작 대상으로 안내하지 않는다.`,
     treatmentsSection(),
     faqSection(clinic),
     symptomSection(),
